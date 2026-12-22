@@ -290,7 +290,7 @@
               <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs bg-red-50/40 border border-red-100 rounded-2xl p-3">
                 <input id="sampleNomor" type="text" value="0042/PSIB-UMM/2026" placeholder="Contoh No. Sertifikat" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-mono" />
                 <input id="sampleNama" type="text" value="Ahmad Fauzan Hakim" placeholder="Contoh Nama Peserta" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
-                <input id="sampleDetail" type="text" value="NIM: 202410110110001 | Teknik Informatika | UMM" placeholder="Contoh Detail" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+                <input id="sampleDetail" type="text" value="202410110110001 | Teknik Informatika | UMM" placeholder="Contoh Detail" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
                 <input id="samplePeran" type="text" value="Peserta" placeholder="Contoh Peran" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
               </div>
 
@@ -1324,10 +1324,10 @@
       const detailRaw = document.getElementById("sampleDetail").value.trim();
       const peranRaw = document.getElementById("samplePeran").value.trim();
       return {
-        nomor: document.getElementById("showNomor").checked && nomorRaw ? `Nomor: ${nomorRaw}` : "",
+        nomor: document.getElementById("showNomor").checked && nomorRaw ? nomorRaw : "",
         nama: document.getElementById("showNama").checked && namaRaw ? namaRaw.toUpperCase() : "",
         detail: document.getElementById("showNim").checked || document.getElementById("showProdi").checked || document.getElementById("showAsal").checked ? detailRaw : "",
-        peran: document.getElementById("showPeran").checked ? `Sebagai: ${peranRaw || "Peserta"}` : ""
+        peran: document.getElementById("showPeran").checked ? (peranRaw || "Peserta") : ""
       };
     }
 
