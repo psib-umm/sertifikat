@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PENCERAH — Cek Kehadiran & Sertifikat</title>
+  <title>PSIB UMM — Portal Download Sertifikat</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -13,15 +13,15 @@
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
   <!-- Header Identitas Kegiatan -->
-  <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-800 text-white py-10 px-4 shadow-md">
+  <header class="bg-gradient-to-r from-red-950 via-red-800 to-red-700 text-white py-10 px-4 shadow-md">
     <div class="max-w-5xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div>
-        <span class="inline-block text-xs uppercase tracking-widest bg-emerald-700/70 border border-emerald-500/40 px-3 py-1 rounded-full mb-2">
-          Rekap Kehadiran 12 Sesi
+        <span class="inline-block text-xs uppercase tracking-widest bg-red-700/80 border border-red-400/40 px-3 py-1 rounded-full mb-2">
+          Portal Resmi Sertifikat
         </span>
-        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">PENCERAH</h1>
+        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">PSIB UMM</h1>
         <p class="text-emerald-100 text-sm md:text-base mt-1">
-          Pengajian Cendekiawan dan Ruhani Mahasiswa — <em class="font-medium text-amber-200">"Cerdas Mencerahkan"</em>
+          Pusat Studi Islam Berkemajuan — <em class="font-medium text-red-100">Muhammadiyah Update</em>
         </p>
       </div>
       <a href="admin.html" class="self-start md:self-auto px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-medium transition">
@@ -41,10 +41,10 @@
         id="searchInput"
         type="text"
         placeholder="Contoh: 202510110110002 atau Gina Linggan..."
-        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-base"
+        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-600 text-base"
       />
       <p class="text-xs text-slate-500 mt-2">
-        Kehadiran dihitung jika tercatat <strong>ZOOM</strong> atau <strong>YouTube</strong>. Minimal <strong>8 sesi</strong> untuk peserta (atau otomatis untuk <strong>Pengelola / Panitia</strong>) agar dapat mengunduh sertifikat ukuran <strong>A4 Landscape</strong>.
+        Masukkan NIM atau nama peserta untuk mengecek dan mengunduh sertifikat resmi <strong>PSIB UMM</strong> ukuran <strong>A4 Landscape</strong>.
       </p>
     </div>
 
@@ -60,7 +60,7 @@
   <div id="toastBox" class="hidden fixed bottom-5 right-5 max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg z-50"></div>
 
   <footer class="text-center text-xs text-slate-400 py-6">
-    PENCERAH — Pengajian Cendekiawan dan Ruhani Mahasiswa • "Cerdas Mencerahkan"
+    PSIB UMM — Pusat Studi Islam Berkemajuan • Portal Download Sertifikat
   </footer>
 
   <script type="module">
@@ -71,7 +71,7 @@
 
     // GANTI DENGAN KONFIGURASI FIREBASE PROJECT KAMU
     const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyCPjYox9dDzGmJ-4y-MpiD8poC-Bh2-GwE",
+    	apiKey: "AIzaSyCPjYox9dDzGmJ-4y-MpiD8poC-Bh2-GwE",
       authDomain: "sertifikat-psib.firebaseapp.com",
       projectId: "sertifikat-psib",
       storageBucket: "sertifikat-psib.firebasestorage.app",
@@ -84,9 +84,9 @@
 
     const DEFAULT_SETTINGS = {
       templateUrl: "",
-      titleText: "SERTIFIKAT PENGHARGAAN",
-      subtitleText: "PENCERAH — Pengajian Cendekiawan dan Ruhani Mahasiswa",
-      taglineText: "Cerdas Mencerahkan",
+      titleText: "SERTIFIKAT",
+      subtitleText: "PSIB — Pusat Studi Islam Berkemajuan",
+      taglineText: "Muhammadiyah Update",
       showNomor: true,
       showNama: true,
       showNim: true,
@@ -97,7 +97,7 @@
         nomor: { x: 0.5, y: 0.24, size: 28, color: "#334155" },
         nama: { x: 0.5, y: 0.44, size: 78, color: "#0f172a" },
         detail: { x: 0.5, y: 0.56, size: 34, color: "#1e293b" },
-        peran: { x: 0.5, y: 0.65, size: 38, color: "#047857" }
+        peran: { x: 0.5, y: 0.65, size: 38, color: "#b91c1c" }
       }
     };
 
@@ -113,14 +113,19 @@
       box._timer = setTimeout(() => box.classList.add("hidden"), 3500);
     }
 
+    const params = new URLSearchParams(window.location.search);
+    const activeEventId = params.get("event") || localStorage.getItem("psib_active_event_id") || "psib-2026";
+
     async function loadCertSettings() {
       try {
-        const snap = await getDoc(doc(db, "settings", "certificate"));
+        const evSnap = await getDoc(doc(db, "events", activeEventId, "settings", "certificate"));
+        const snap = evSnap.exists() ? evSnap : await getDoc(doc(db, "settings", "certificate"));
         if (snap.exists()) {
+          const d = snap.data();
           certSettings = {
             ...DEFAULT_SETTINGS,
-            ...snap.data(),
-            pos: { ...DEFAULT_SETTINGS.pos, ...(snap.data().pos || {}) }
+            ...d,
+            pos: { ...DEFAULT_SETTINGS.pos, ...(d.pos || {}) }
           };
         }
       } catch (err) {
@@ -171,7 +176,7 @@
         return;
       }
 
-      resultsEl.innerHTML = `<div class="text-center text-emerald-700 py-8 text-sm font-medium">Mencari data...</div>`;
+      resultsEl.innerHTML = `<div class="text-center text-red-700 py-8 text-sm font-medium">Mencari data...</div>`;
 
       try {
         let matched = [];
@@ -229,12 +234,12 @@
         const { sesi, hadirCount, pengelola, eligible } = hitungRekap(m);
         const peranLabel = m.peran || "Peserta";
         const statusBadge = eligible
-          ? `<span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Berhak Sertifikat (${pengelola ? "Pengelola/Panitia" : hadirCount + "/12 Sesi"})</span>`
+          ? `<span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">Berhak Sertifikat (${pengelola ? "Pengelola/Panitia" : hadirCount + "/12 Sesi"})</span>`
           : `<span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Belum Memenuhi Syarat (${hadirCount}/12 Sesi, min. 8)</span>`;
 
         const sesiGrid = sesi.map(s => {
           const badgeClass = s.hadir
-            ? "bg-emerald-50 border-emerald-300 text-emerald-900"
+            ? "bg-red-50 border-red-300 text-red-900"
             : "bg-slate-50 border-slate-200 text-slate-400";
           return `
             <div class="border ${badgeClass} rounded-xl p-2.5 text-center">
@@ -247,7 +252,7 @@
         const actionArea = eligible
           ? `
             <div class="flex flex-wrap items-center gap-2.5 mt-4 pt-4 border-t border-slate-100">
-              <button onclick="window.downloadCert('${m.id}', 'png')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition cursor-pointer">
+              <button onclick="window.downloadCert('${m.id}', 'png')" class="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-medium transition cursor-pointer">
                 Download PNG (A4 Landscape)
               </button>
               <button onclick="window.downloadCert('${m.id}', 'pdf')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium transition cursor-pointer">
@@ -301,10 +306,10 @@
     }
 
     function drawDefaultBackground(ctx, W, H) {
-      ctx.fillStyle = "#fffdf7";
+      ctx.fillStyle = "#fffdfd";
       ctx.fillRect(0, 0, W, H);
 
-      ctx.strokeStyle = "#047857";
+      ctx.strokeStyle = "#b91c1c";
       ctx.lineWidth = 28;
       ctx.strokeRect(70, 70, W - 140, H - 140);
 
@@ -313,17 +318,17 @@
       ctx.strokeRect(105, 105, W - 210, H - 210);
 
       ctx.textAlign = "center";
-      ctx.fillStyle = "#065f46";
+      ctx.fillStyle = "#991b1b";
       ctx.font = "bold 72px Georgia, serif";
-      ctx.fillText(certSettings.titleText || "SERTIFIKAT PENGHARGAAN", W * 0.5, H * 0.16);
+      ctx.fillText(certSettings.titleText || "SERTIFIKAT", W * 0.5, H * 0.16);
 
       ctx.fillStyle = "#0f172a";
       ctx.font = "bold 40px sans-serif";
-      ctx.fillText(certSettings.subtitleText || "PENCERAH — Pengajian Cendekiawan dan Ruhani Mahasiswa", W * 0.5, H * 0.33);
+      ctx.fillText(certSettings.subtitleText || "PSIB — Pusat Studi Islam Berkemajuan", W * 0.5, H * 0.33);
 
       ctx.fillStyle = "#b45309";
       ctx.font = "italic 34px Georgia, serif";
-      ctx.fillText(`"${certSettings.taglineText || "Cerdas Mencerahkan"}"`, W * 0.5, H * 0.78);
+      ctx.fillText(`"${certSettings.taglineText || "Muhammadiyah Update"}"`, W * 0.5, H * 0.78);
     }
 
     // Render Canvas A4 Landscape (3508 x 2480 px @ 300 DPI)
@@ -398,7 +403,7 @@
       showToast("Menyiapkan sertifikat A4 Landscape...");
       const canvas = await generateCertificateCanvas(m);
       const safeName = String(m.nama || id).replace(/[^a-zA-Z0-9_-]/g, "_");
-      const filename = `Sertifikat_PENCERAH_${safeName}`;
+      const filename = `Sertifikat_PSIB_${safeName}`;
 
       if (format === "png") {
         const url = canvas.toDataURL("image/png");
