@@ -1,0 +1,548 @@
+<!-- ... existing code ... -->
+  <title>PSIB UMM — Unduh Sertifikat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-white text-slate-900 min-h-screen flex flex-col">
+  <!-- Header Portal Sertifikat PSIB UMM -->
+  <header class="bg-gradient-to-r from-red-900 via-red-800 to-red-700 text-white py-10 px-4 shadow-md">
+    <div class="max-w-5xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <span class="inline-block text-xs uppercase tracking-widest bg-white/15 border border-white/30 px-3 py-1 rounded-full mb-2">
+          Portal Multi-Kegiatan
+        </span>
+        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">Sertifikat PSIB UMM</h1>
+        <p id="headerSubtitle" class="text-red-100 text-sm md:text-base mt-1">
+          Cari identitas Anda, lihat daftar kegiatan terdaftar, lalu unduh e-sertifikat A4 Landscape.
+        </p>
+      </div>
+      <a href="admin.html" class="self-start md:self-auto px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-sm font-medium transition">
+        Dashboard Admin →
+      </a>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-8 flex-1">
+    <!-- Kotak Pencarian & Filter Kegiatan -->
+    <div class="bg-white rounded-2xl shadow-sm border border-red-100 p-5 md:p-6 mb-6 space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="md:col-span-2">
+          <label for="searchInput" class="block text-sm font-semibold text-slate-700 mb-2">
+            Cari Berdasarkan NIM, Nama, atau Identitas
+          </label>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Contoh: 202510110110002 atau Gina Linggan..."
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-600 text-base"
+          />
+        </div>
+        <div>
+          <label for="eventFilter" class="block text-sm font-semibold text-slate-700 mb-2">
+            Filter Kegiatan
+          </label>
+          <select
+            id="eventFilter"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-red-600 text-sm md:text-base"
+          >
+            <option value="ALL">Semua Kegiatan Aktif</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="eventHint" class="text-xs text-slate-500">
+        Memuat daftar kegiatan aktif...
+      </div>
+    </div>
+
+    <!-- Hasil Pencarian -->
+    <div id="results" class="space-y-4">
+      <div class="bg-white rounded-2xl border border-dashed border-red-200 p-8 text-center text-slate-500 text-sm">
+        Ketik <strong>NIM</strong> atau <strong>Nama</strong> Anda pada kolom di atas. Setelah identitas ditemukan, klik <strong>Lihat Kegiatan Terdaftar</strong> untuk mengunduh sertifikat.
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast / Message Box Pengganti alert() -->
+  <div id="toastBox" class="hidden fixed bottom-5 right-5 max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg z-50"></div>
+
+  <footer class="text-center text-xs text-slate-400 py-6 border-t border-slate-100">
+    Portal Sertifikat PSIB UMM • Universitas Muhammadiyah Malang
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore, collection, query, where, getDocs, doc, getDoc, limit
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCPjYox9dDzGmJ-4y-MpiD8poC-Bh2-GwE",
+      authDomain: "sertifikat-psib.firebaseapp.com",
+      projectId: "sertifikat-psib",
+      storageBucket: "sertifikat-psib.firebasestorage.app",
+      messagingSenderId: "37277701831",
+      appId: "1:37277701831:web:03d813bf9e90d7aaf710e2",
+    };
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const db = getFirestore(app);
+
+    const DEFAULT_EVENT = {
+      id: "psib-2026",
+      name: "PSIB",
+      fullName: "Pusat Studi Islam Berkemajuan",
+      tagline: "Cerdas Mencerahkan",
+      active: true
+    };
+
+    const DEFAULT_CERT_SETTINGS = {
+      templateUrl: "",
+      titleText: "SERTIFIKAT PENGHARGAAN",
+      subtitleText: "PSIB — Pusat Studi Islam Berkemajuan",
+      taglineText: "Cerdas Mencerahkan",
+      showNomor: true,
+      showNama: true,
+      showNim: true,
+      showProdi: true,
+      showAsal: true,
+      showPeran: true,
+      pos: {
+        nomor: { x: 0.5, y: 0.24, size: 28, color: "#334155" },
+        nama: { x: 0.5, y: 0.44, size: 78, color: "#0f172a" },
+        detail: { x: 0.5, y: 0.56, size: 34, color: "#1e293b" },
+        peran: { x: 0.5, y: 0.65, size: 38, color: "#b91c1c" }
+      }
+    };
+
+    let activeEvents = [];
+    const certSettingsCache = new Map();
+    const mahasiswaCacheByEvent = new Map();
+    const renderedRecordsMap = new Map();
+    let searchTimer = null;
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add("hidden"), 3500);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    async function loadActiveEvents() {
+      const select = document.getElementById("eventFilter");
+      try {
+        const snap = await getDocs(collection(db, "events"));
+        const list = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(ev => ev.active !== false);
+
+        activeEvents = list.length ? list : [DEFAULT_EVENT];
+      } catch (err) {
+        console.warn("Gagal memuat daftar kegiatan, memakai default:", err);
+        activeEvents = [DEFAULT_EVENT];
+      }
+
+      select.innerHTML = `<option value="ALL">Semua Kegiatan Aktif (${activeEvents.length})</option>` +
+        activeEvents.map(ev => `<option value="${escapeHtml(ev.id)}">${escapeHtml(ev.name || ev.id)}</option>`).join("");
+
+      const params = new URLSearchParams(window.location.search);
+      const requestedEvent = params.get("event");
+      if (requestedEvent && activeEvents.some(e => e.id === requestedEvent)) {
+        select.value = requestedEvent;
+      }
+
+      updateEventHint();
+    }
+
+    function updateEventHint() {
+      const val = document.getElementById("eventFilter").value;
+      const hint = document.getElementById("eventHint");
+      const subtitle = document.getElementById("headerSubtitle");
+
+      if (val === "ALL") {
+        hint.innerHTML = `Mode <strong>Semua Kegiatan</strong>: ketik <strong>NIM lengkap</strong> atau minimal 3 huruf nama. Setelah profil ditemukan, klik <strong>Lihat Kegiatan Terdaftar</strong>.`;
+        subtitle.textContent = "Cari identitas Anda, lihat daftar kegiatan terdaftar, lalu unduh e-sertifikat A4 Landscape.";
+      } else {
+        const ev = activeEvents.find(e => e.id === val);
+        if (ev) {
+          hint.innerHTML = `Menampilkan peserta terdaftar pada kegiatan: <strong>${escapeHtml(ev.name)}</strong>.`;
+          subtitle.textContent = ev.fullName
+            ? `${ev.name} — ${ev.fullName}`
+            : `Unduh e-sertifikat kegiatan ${ev.name}.`;
+        }
+      }
+    }
+
+    async function getCertSettings(eventId, eventMeta) {
+      if (certSettingsCache.has(eventId)) return certSettingsCache.get(eventId);
+
+      let merged = {
+        ...DEFAULT_CERT_SETTINGS,
+        subtitleText: eventMeta.fullName ? `${eventMeta.name} — ${eventMeta.fullName}` : (eventMeta.name || DEFAULT_CERT_SETTINGS.subtitleText),
+        taglineText: eventMeta.tagline || DEFAULT_CERT_SETTINGS.taglineText,
+        pos: { ...DEFAULT_CERT_SETTINGS.pos }
+      };
+
+      try {
+        let snap = await getDoc(doc(db, "events", eventId, "settings", "certificate"));
+        if (!snap.exists() && eventId === "psib-2026") {
+          snap = await getDoc(doc(db, "settings", "certificate"));
+        }
+        if (snap.exists()) {
+          const data = snap.data();
+          merged = {
+            ...merged,
+            ...data,
+            showAsal: data.showAsal !== undefined ? data.showAsal : (data.showFakultas !== undefined ? data.showFakultas : true),
+            pos: { ...merged.pos, ...(data.pos || {}) }
+          };
+        }
+      } catch (err) {
+        console.warn("Memakai pengaturan sertifikat default untuk", eventId, err);
+      }
+
+      certSettingsCache.set(eventId, merged);
+      return merged;
+    }
+
+    async function searchInSingleEvent(ev, term) {
+      const isNimFull = /^\d{6,}$/.test(term);
+      const colRef = collection(db, "events", ev.id, "mahasiswa");
+
+      if (isNimFull) {
+        let snap = await getDoc(doc(db, "events", ev.id, "mahasiswa", term));
+        if (!snap.exists() && ev.id === "psib-2026") {
+          snap = await getDoc(doc(db, "mahasiswa", term));
+        }
+        if (snap.exists()) {
+          return [{ eventMeta: ev, data: { id: snap.id, ...snap.data() } }];
+        }
+        return [];
+      }
+
+      if (/^\d+$/.test(term)) {
+        const qNim = query(colRef, where("nim", ">=", term), where("nim", "<=", term + "\uf8ff"), limit(15));
+        const snap = await getDocs(qNim);
+        return snap.docs.map(d => ({ eventMeta: ev, data: { id: d.id, ...d.data() } }));
+      }
+
+      let cached = mahasiswaCacheByEvent.get(ev.id);
+      if (!cached) {
+        const snap = await getDocs(query(colRef, limit(1500)));
+        cached = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (!cached.length && ev.id === "psib-2026") {
+          const legacySnap = await getDocs(query(collection(db, "mahasiswa"), limit(1500)));
+          cached = legacySnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        }
+        mahasiswaCacheByEvent.set(ev.id, cached);
+      }
+
+      const lower = term.toLowerCase();
+      return cached
+        .filter(item =>
+          String(item.nama || "").toLowerCase().includes(lower) ||
+          String(item.nim || "").toLowerCase().includes(lower) ||
+          String(item.prodi || "").toLowerCase().includes(lower) ||
+          String(item.asal || item.fakultas || "").toLowerCase().includes(lower)
+        )
+        .slice(0, 20)
+        .map(data => ({ eventMeta: ev, data }));
+    }
+
+    async function cariMahasiswa(keyword) {
+      const term = keyword.trim();
+      const filterVal = document.getElementById("eventFilter").value;
+      const resultsEl = document.getElementById("results");
+
+      if (!term) {
+        resultsEl.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-red-200 p-8 text-center text-slate-500 text-sm">Ketik <strong>NIM</strong> atau <strong>Nama</strong> Anda pada kolom di atas. Setelah identitas ditemukan, klik <strong>Lihat Kegiatan Terdaftar</strong> untuk mengunduh sertifikat.</div>`;
+        return;
+      }
+
+      if (filterVal === "ALL" && !/^\d{6,}$/.test(term) && term.length < 3) {
+        resultsEl.innerHTML = `<div class="bg-red-50 border border-red-200 text-red-800 p-4 rounded-xl text-sm text-center">Ketik minimal <strong>3 huruf nama</strong> atau <strong>NIM lengkap</strong> untuk mencari di semua kegiatan.</div>`;
+        return;
+      }
+
+      resultsEl.innerHTML = `<div class="text-center text-red-700 py-8 text-sm font-medium">Mencari identitas Anda...</div>`;
+
+      try {
+        const targetEvents = filterVal === "ALL"
+          ? activeEvents
+          : activeEvents.filter(e => e.id === filterVal);
+
+        const settled = await Promise.all(
+          targetEvents.map(ev => searchInSingleEvent(ev, term))
+        );
+        renderResults(settled.flat());
+      } catch (err) {
+        console.error(err);
+        resultsEl.innerHTML = `<div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl text-sm">Gagal memuat data dari database. Pastikan konfigurasi Firebase sudah benar.</div>`;
+      }
+    }
+
+    // Tahap 1: Tampilkan kartu identitas + tombol "Lihat Kegiatan Terdaftar"
+    // Tahap 2: Saat diklik, buka daftar kegiatan & tombol Download PNG/PDF
+    function renderResults(entries) {
+      const resultsEl = document.getElementById("results");
+      renderedRecordsMap.clear();
+
+      if (!entries.length) {
+        resultsEl.innerHTML = `<div class="bg-red-50 border border-red-200 text-red-800 p-5 rounded-xl text-center text-sm">Data tidak ditemukan. Periksa kembali NIM, ejaan nama, atau filter kegiatan.</div>`;
+        return;
+      }
+
+      const grouped = new Map();
+      entries.forEach(entry => {
+        const nimKey = String(entry.data.nim || entry.data.id).trim();
+        if (!grouped.has(nimKey)) {
+          grouped.set(nimKey, { profile: entry.data, items: [] });
+        }
+        grouped.get(nimKey).items.push(entry);
+      });
+
+      const html = [];
+      for (const [nimKey, group] of grouped.entries()) {
+        const p = group.profile;
+        const asalVal = p.asal || p.fakultas || "";
+        const panelId = `events-panel-${nimKey.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
+
+        const cardsHtml = group.items.map(({ eventMeta, data }) => {
+          const recordKey = `${eventMeta.id}__${data.id}`;
+          renderedRecordsMap.set(recordKey, { eventMeta, data });
+          const peranLabel = data.peran || "Peserta";
+
+          return `
+            <div class="bg-red-50/40 rounded-xl border border-red-100 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-red-800 bg-red-100 px-2.5 py-0.5 rounded-lg">${escapeHtml(eventMeta.name)}</span>
+                  <span class="text-xs px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-700 font-medium">${escapeHtml(peranLabel)}</span>
+                </div>
+                ${data.nomorSertifikat ? `<p class="text-xs text-slate-600 mt-1.5">No. Sertifikat: <span class="font-mono font-semibold text-slate-800">${escapeHtml(data.nomorSertifikat)}</span></p>` : ""}
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button data-download-key="${escapeHtml(recordKey)}" data-format="png" class="btn-download px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-medium transition cursor-pointer">
+                  Download PNG
+                </button>
+                <button data-download-key="${escapeHtml(recordKey)}" data-format="pdf" class="btn-download px-4 py-2 rounded-xl bg-slate-900 hover:bg-black text-white text-xs sm:text-sm font-medium transition cursor-pointer">
+                  Download PDF
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        html.push(`
+          <article class="bg-white rounded-2xl shadow-sm border border-red-100 p-5 md:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h2 class="text-xl font-bold text-slate-900">${escapeHtml(p.nama || "-")}</h2>
+                <p class="text-sm text-slate-600 mt-1">
+                  NIM: <strong class="font-mono text-slate-800">${escapeHtml(nimKey)}</strong>
+                  ${p.prodi ? ` • ${escapeHtml(p.prodi)}` : ""}
+                  ${asalVal ? ` • ${escapeHtml(asalVal)}` : ""}
+                </p>
+              </div>
+              <button
+                data-toggle-panel="${escapeHtml(panelId)}"
+                class="btn-toggle-events self-start sm:self-auto px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-semibold transition cursor-pointer"
+              >
+                Lihat Kegiatan Terdaftar (${group.items.length})
+              </button>
+            </div>
+
+            <!-- Menu download tersembunyi sampai tombol "Lihat Kegiatan Terdaftar" diklik -->
+            <div id="${escapeHtml(panelId)}" class="hidden mt-4 pt-4 border-t border-slate-100 space-y-3">
+              <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pilih Kegiatan untuk Mengunduh Sertifikat (A4 Landscape):</div>
+              ${cardsHtml}
+            </div>
+          </article>
+        `);
+      }
+
+      resultsEl.innerHTML = html.join("");
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    function drawDefaultBackground(ctx, W, H, settings) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = "#b91c1c";
+      ctx.lineWidth = 28;
+      ctx.strokeRect(70, 70, W - 140, H - 140);
+
+      ctx.strokeStyle = "#7f1d1d";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(105, 105, W - 210, H - 210);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#991b1b";
+      ctx.font = "bold 72px Georgia, serif";
+      ctx.fillText(settings.titleText || "SERTIFIKAT PENGHARGAAN", W * 0.5, H * 0.16);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 40px sans-serif";
+      ctx.fillText(settings.subtitleText || "PSIB UMM", W * 0.5, H * 0.33);
+
+      if (settings.taglineText) {
+        ctx.fillStyle = "#b91c1c";
+        ctx.font = "italic 34px Georgia, serif";
+        ctx.fillText(`"${settings.taglineText}"`, W * 0.5, H * 0.78);
+      }
+    }
+
+    async function generateCertificateCanvas(m, settings) {
+      const W = 3508;
+      const H = 2480;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      if (settings.templateUrl) {
+        try {
+          const bg = await loadImage(settings.templateUrl);
+          ctx.drawImage(bg, 0, 0, W, H);
+        } catch {
+          drawDefaultBackground(ctx, W, H, settings);
+        }
+      } else {
+        drawDefaultBackground(ctx, W, H, settings);
+      }
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      if (settings.showNomor && m.nomorSertifikat) {
+        const p = settings.pos.nomor;
+        ctx.font = `600 ${p.size}px 'Courier New', monospace`;
+        ctx.fillStyle = p.color;
+        ctx.fillText(`Nomor: ${m.nomorSertifikat}`, W * p.x, H * p.y);
+      }
+
+      if (settings.showNama && m.nama) {
+        const p = settings.pos.nama;
+        ctx.font = `bold ${p.size}px Georgia, serif`;
+        ctx.fillStyle = p.color;
+        ctx.fillText(String(m.nama).toUpperCase(), W * p.x, H * p.y);
+      }
+
+      const asalVal = m.asal || m.fakultas || "";
+      const detailParts = [];
+      if (settings.showNim && (m.nim || m.id)) detailParts.push(`NIM: ${m.nim || m.id}`);
+      if (settings.showProdi && m.prodi) detailParts.push(m.prodi);
+      if (settings.showAsal && asalVal) detailParts.push(asalVal);
+
+      if (detailParts.length > 0) {
+        const p = settings.pos.detail;
+        ctx.font = `500 ${p.size}px sans-serif`;
+        ctx.fillStyle = p.color;
+        ctx.fillText(detailParts.join("  |  "), W * p.x, H * p.y);
+      }
+
+      if (settings.showPeran) {
+        const p = settings.pos.peran;
+        const peranText = m.peran ? `Sebagai: ${m.peran}` : "Sebagai: Peserta";
+        ctx.font = `bold ${p.size}px sans-serif`;
+        ctx.fillStyle = p.color;
+        ctx.fillText(peranText, W * p.x, H * p.y);
+      }
+
+      return canvas;
+    }
+
+    async function handleDownload(recordKey, format) {
+      const entry = renderedRecordsMap.get(recordKey);
+      if (!entry) return;
+      const { eventMeta, data } = entry;
+
+      showToast(`Menyiapkan sertifikat ${eventMeta.name}...`);
+      const settings = await getCertSettings(eventMeta.id, eventMeta);
+      const canvas = await generateCertificateCanvas(data, settings);
+      const imgData = canvas.toDataURL("image/png");
+
+      const safeEvent = String(eventMeta.name || eventMeta.id).replace(/[^a-zA-Z0-9_-]/g, "_");
+      const safeName = String(data.nama || data.id).replace(/[^a-zA-Z0-9_-]/g, "_");
+      const filename = `Sertifikat_${safeEvent}_${safeName}`;
+
+      if (format === "png") {
+        const a = document.createElement("a");
+        a.href = imgData;
+        a.download = `${filename}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast("Sertifikat PNG berhasil diunduh.");
+      } else if (format === "pdf") {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+        pdf.addImage(imgData, "PNG", 0, 0, 297, 210);
+        pdf.save(`${filename}.pdf`);
+        showToast("Sertifikat PDF berhasil diunduh.");
+      }
+    }
+
+    // Event delegation: toggle panel kegiatan terdaftar & tombol download
+    document.getElementById("results").addEventListener("click", (e) => {
+      const toggleBtn = e.target.closest(".btn-toggle-events");
+      if (toggleBtn) {
+        const panel = document.getElementById(toggleBtn.dataset.togglePanel);
+        if (panel) {
+          const isHidden = panel.classList.toggle("hidden");
+          toggleBtn.textContent = isHidden
+            ? toggleBtn.textContent.replace("Sembunyikan", "Lihat")
+            : toggleBtn.textContent.replace("Lihat", "Sembunyikan");
+        }
+        return;
+      }
+
+      const dlBtn = e.target.closest(".btn-download");
+      if (dlBtn) {
+        handleDownload(dlBtn.dataset.downloadKey, dlBtn.dataset.format);
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      await loadActiveEvents();
+
+      const input = document.getElementById("searchInput");
+      const filter = document.getElementById("eventFilter");
+
+      input.addEventListener("input", (e) => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => cariMahasiswa(e.target.value), 300);
+      });
+
+      filter.addEventListener("change", () => {
+        updateEventHint();
+        if (input.value.trim()) cariMahasiswa(input.value);
+      });
+    });
+  </script>
+</body>
+</html>
