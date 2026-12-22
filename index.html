@@ -3,475 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Sertifikat PSIB UMM — Admin</title>
+  <title>PENCERAH — Cek Kehadiran & Sertifikat</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Inter', sans-serif; }
   </style>
 </head>
-<body class="bg-white text-slate-900 min-h-screen">
-  <!-- LOGIN ADMIN -->
-  <section id="loginSection" class="min-h-screen flex items-center justify-center p-4 bg-white">
-    <form id="loginForm" class="bg-white w-full max-w-md rounded-2xl shadow-sm p-6 border border-red-200 space-y-4">
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <!-- Header Identitas Kegiatan -->
+  <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-800 text-white py-10 px-4 shadow-md">
+    <div class="max-w-5xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div>
-        <span class="text-xs font-semibold uppercase tracking-wider text-red-700">PSIB UMM</span>
-        <h1 class="text-2xl font-bold text-slate-900 mt-0.5">Dashboard Sertifikat PSIB UMM</h1>
-        <p class="text-xs text-slate-500 mt-1">Masuk menggunakan akun admin Firebase yang telah didaftarkan.</p>
+        <span class="inline-block text-xs uppercase tracking-widest bg-emerald-700/70 border border-emerald-500/40 px-3 py-1 rounded-full mb-2">
+          Rekap Kehadiran 12 Sesi
+        </span>
+        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">PENCERAH</h1>
+        <p class="text-emerald-100 text-sm md:text-base mt-1">
+          Pengajian Cendekiawan dan Ruhani Mahasiswa — <em class="font-medium text-amber-200">"Cerdas Mencerahkan"</em>
+        </p>
       </div>
-      <div>
-        <label for="loginEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email Admin</label>
-        <input id="loginEmail" type="email" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
-      </div>
-      <div>
-        <label for="loginPassword" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-        <input id="loginPassword" type="password" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
-      </div>
-      <p id="loginError" class="text-xs text-red-600"></p>
-      <button type="submit" class="w-full py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white font-semibold text-sm transition cursor-pointer">
-        Masuk Dashboard
-      </button>
-    </form>
-  </section>
+      <a href="admin.html" class="self-start md:self-auto px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-medium transition">
+        Dashboard Admin →
+      </a>
+    </div>
+  </header>
 
-  <!-- DASHBOARD UTAMA -->
-  <div id="dashboardSection" class="hidden">
-    <header class="bg-gradient-to-r from-red-900 via-red-800 to-red-700 text-white px-4 pt-4 shadow">
-      <div class="max-w-7xl mx-auto">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-white/15 border border-white/30 flex items-center justify-center text-white font-bold">✓</div>
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <h1 class="text-lg md:text-xl font-bold">Dashboard Sertifikat PSIB UMM</h1>
-                <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-white border border-white/30">Multi-Kegiatan</span>
-              </div>
-              <p class="text-xs text-red-100">Admin: <span id="adminEmailLabel"></span> • Proyek: <span id="projectIdLabel">sertifikat-psib</span></p>
-            </div>
-          </div>
+  <!-- Konten Utama -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-8 flex-1">
+    <!-- Kotak Pencarian -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6 mb-6">
+      <label for="searchInput" class="block text-sm font-semibold text-slate-700 mb-2">
+        Cari Berdasarkan NIM Lengkap atau Potongan Nama
+      </label>
+      <input
+        id="searchInput"
+        type="text"
+        placeholder="Contoh: 202510110110002 atau Gina Linggan..."
+        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-base"
+      />
+      <p class="text-xs text-slate-500 mt-2">
+        Kehadiran dihitung jika tercatat <strong>ZOOM</strong> atau <strong>YouTube</strong>. Minimal <strong>8 sesi</strong> untuk peserta (atau otomatis untuk <strong>Pengelola / Panitia</strong>) agar dapat mengunduh sertifikat ukuran <strong>A4 Landscape</strong>.
+      </p>
+    </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1.5 bg-white/15 border border-white/25 rounded-xl px-2.5 py-1">
-              <span class="text-[11px] text-red-100">Kegiatan:</span>
-              <select id="activeEventSelect" class="bg-transparent text-white text-xs font-semibold focus:outline-none cursor-pointer">
-                <option class="text-slate-900" value="psib-2026">PSIB</option>
-              </select>
-            </div>
-            <span class="px-2.5 py-2 rounded-xl bg-red-950/50 border border-white/15 text-[11px] text-red-100">
-              Reads Sesi: <strong id="readsCounter" class="text-white">0</strong>
-            </span>
-            <a id="publicPortalLink" href="index.html" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-medium transition">Portal Mahasiswa ↗</a>
-            <button id="logoutBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-black text-xs font-medium transition cursor-pointer">Keluar</button>
-          </div>
-        </div>
-
-        <!-- Navigasi Tab -->
-        <nav class="flex flex-wrap gap-1 border-t border-white/15 pt-2">
-          <button type="button" data-tab="data" class="tab-btn px-4 py-2.5 text-xs font-semibold rounded-t-xl border-b-2 border-white text-white bg-white/10 cursor-pointer">
-            1. Data Peserta & Impor Excel
-          </button>
-          <button type="button" data-tab="cert" class="tab-btn px-4 py-2.5 text-xs font-semibold rounded-t-xl border-b-2 border-transparent text-red-100 hover:text-white cursor-pointer">
-            2. Desain & Tata Letak Sertifikat
-          </button>
-          <button type="button" data-tab="events" class="tab-btn px-4 py-2.5 text-xs font-semibold rounded-t-xl border-b-2 border-transparent text-red-100 hover:text-white cursor-pointer">
-            3. Kelola Kegiatan
-          </button>
-        </nav>
-      </div>
-    </header>
-
-    <main class="max-w-7xl mx-auto px-4 py-6">
-      <!-- TAB 1: DATA PESERTA & IMPOR EXCEL -->
-      <div id="tab-data" class="tab-panel space-y-6">
-        <!-- KARTU STATISTIK RINGKAS -->
-        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="bg-white rounded-2xl p-4 border border-red-100 shadow-sm">
-            <div class="text-xs text-slate-500">Total Peserta Terdaftar</div>
-            <div id="statTotal" class="text-2xl font-bold text-red-700 mt-1">0</div>
-          </div>
-          <div class="bg-white rounded-2xl p-4 border border-red-100 shadow-sm">
-            <div class="text-xs text-slate-500">Nomor Sertifikat Terisi</div>
-            <div id="statWithNomor" class="text-2xl font-bold text-slate-900 mt-1">0</div>
-          </div>
-          <div class="bg-white rounded-2xl p-4 border border-red-100 shadow-sm">
-            <div class="text-xs text-slate-500">Pengelola / Panitia</div>
-            <div id="statPengelola" class="text-2xl font-bold text-red-800 mt-1">0</div>
-          </div>
-        </section>
-
-        <!-- UPLOAD EXCEL -->
-        <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
-          <h2 class="text-base font-bold text-slate-800">Upload Rekap Excel (.xlsx / .csv)</h2>
-          <p class="text-xs text-slate-500">
-            Urutan kolom: <code class="bg-red-50 text-red-800 px-1.5 py-0.5 rounded font-semibold">NIM | NAMA | PRODI | ASAL | NOMOR SERTIFIKAT | PERAN</code>
-          </p>
-          <div class="flex flex-wrap items-center gap-3">
-            <input id="excelFile" type="file" accept=".xlsx,.xls,.csv" class="text-xs border border-slate-300 rounded-xl p-2 bg-white" />
-            <select id="uploadMode" class="border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-medium">
-              <option value="update">Update Saja (Tambah baru & konfirmasi jika ada selisih)</option>
-              <option value="overwrite">Timpa Data Kegiatan Ini (Hapus & ganti baru)</option>
-            </select>
-            <button id="processUploadBtn" type="button" class="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer">
-              Proses Upload
-            </button>
-            <button id="addMahasiswaBtn" type="button" class="ml-auto px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-semibold cursor-pointer">
-              + Tambah Peserta Manual
-            </button>
-          </div>
-        </section>
-
-        <!-- TABEL DATA + PAGINATION -->
-        <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <input
-                id="tableSearch"
-                type="text"
-                placeholder="Cari NIM, Nama, Prodi, Asal, Peran..."
-                class="border border-slate-300 rounded-xl px-3 py-2 text-xs w-64 focus:outline-none focus:ring-2 focus:ring-red-600"
-              />
-              <select id="statusFilter" class="border border-slate-300 rounded-xl px-3 py-2 text-xs">
-                <option value="all">Semua Peran</option>
-                <option value="pengelola">Pengelola / Panitia</option>
-                <option value="peserta">Peserta</option>
-              </select>
-            </div>
-            <div class="flex items-center gap-2 text-xs">
-              <span>Tampilkan:</span>
-              <select id="pageSizeSelect" class="border border-slate-300 rounded-xl px-2.5 py-2 font-medium">
-                <option value="25" selected>25</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
-              </select>
-              <span>baris</span>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead id="mahasiswaThead">
-                <tr class="bg-red-50 text-red-900 text-xs border-b border-red-100">
-                  <th class="px-3 py-2.5">NIM</th>
-                  <th class="px-3 py-2.5">NAMA</th>
-                  <th class="px-3 py-2.5">PRODI</th>
-                  <th class="px-3 py-2.5">ASAL</th>
-                  <th class="px-3 py-2.5">NOMOR SERTIFIKAT</th>
-                  <th class="px-3 py-2.5">PERAN</th>
-                  <th class="px-3 py-2.5">AKSI</th>
-                </tr>
-              </thead>
-              <tbody id="mahasiswaTbody"></tbody>
-            </table>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-2">
-            <span id="pageInfo"></span>
-            <div class="space-x-2">
-              <button id="prevPageBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-red-50 cursor-pointer">← Sebelumnya</button>
-              <button id="nextPageBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-red-50 cursor-pointer">Berikutnya →</button>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <!-- TAB 2: DESAIN & TATA LETAK SERTIFIKAT -->
-      <div id="tab-cert" class="tab-panel hidden space-y-6">
-        <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div>
-              <h2 class="text-base font-bold text-slate-800">Desain & Tata Letak Sertifikat (A4 Landscape)</h2>
-              <p class="text-xs text-slate-500">Pengaturan disimpan khusus untuk kegiatan: <strong id="certEventLabel" class="text-red-700"></strong></p>
-            </div>
-          </div>
-
-          <form id="certSettingsForm" class="space-y-5">
-            <div class="grid md:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Upload File Template (PNG/JPG)</label>
-                <input id="certFileInput" type="file" accept="image/png,image/jpeg,image/webp" class="text-xs border border-slate-300 rounded-xl p-2 w-full bg-white" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Atau URL Gambar Template</label>
-                <input id="certTemplateUrl" type="text" placeholder="https://..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
-              </div>
-            </div>
-
-            <div class="grid md:grid-cols-3 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Sertifikat</label>
-                <input id="certTitle" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Subjudul / Nama Kegiatan</label>
-                <input id="certSubtitle" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Tagline</label>
-                <input id="certTagline" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
-              </div>
-            </div>
-
-            <div>
-              <div class="text-xs font-semibold text-slate-700 mb-2">Elemen yang Ditampilkan pada Sertifikat:</div>
-              <div class="flex flex-wrap gap-5 text-xs">
-                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="showNomor" type="checkbox" class="accent-red-700" /> Nomor Sertifikat</label>
-                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="showNama" type="checkbox" class="accent-red-700" /> Nama</label>
-                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="showNim" type="checkbox" class="accent-red-700" /> NIM</label>
-                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="showProdi" type="checkbox" class="accent-red-700" /> Prodi</label>
-                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="showAsal" type="checkbox" class="accent-red-700" /> Asal</label>
-                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="showPeran" type="checkbox" class="accent-red-700" /> Peran</label>
-              </div>
-            </div>
-
-            <!-- Tata Letak X/Y, Ukuran Font, Warna -->
-            <div class="border-t border-slate-200 pt-4">
-              <div class="text-xs font-bold text-slate-800 mb-3">Tata Letak Teks (X & Y: 0.000 – 1.000 relatif ukuran A4 Landscape)</div>
-              <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                <div class="border border-slate-200 rounded-xl p-3 space-y-2 bg-red-50/30">
-                  <div class="font-semibold text-red-800">Nomor Sertifikat</div>
-                  <div class="grid grid-cols-2 gap-2">
-                    <label>X <input id="pos_nomor_x" type="number" step="0.001" min="0" max="1" class="w-full border border-slate-300 rounded-lg px-2 py-1 mt-0.5 bg-white" /></label>
-                    <label>Y <input id="pos_nomor_y" type="number" step="0.001" min="0" max="1" class="w-full border border-slate-300 rounded-lg px-2 py-1 mt-0.5 bg-white" /></label>
-                    <label>Size <input id="pos_nomor_size" type="number" min="10" max="200" class="w-full border border-slate-300 rounded-lg px-2 py-1 mt-0.5 bg-white" /></label>
-                    <label>Warna <input id="pos_nomor_color" type="color" class="w-full h-7 border border-slate-300 rounded-lg mt-0.5 bg-white" /></label>
-                  </div>
-                </div>
-                <div class="border border-slate-200 rounded-xl p-3 space-y-2 bg-red-50/30">
-                  <div class="font-semibold text-red-800">Nama Peserta</div>
-                  <div class="grid grid-cols-2 gap-2">
-                    <label>X <input id="pos_nama_x" type="number" step="0.001" min="0" max="1" class="w-full border border-slate-300 rounded-lg px-2 py-1 mt-0.5 bg-white" /></label>
-                    <label>Y <input id="pos_nama_y" type="number" step="0.001" min="0" max="1" class="w-full border border-slate-300 rounded-lg px-2 py-1 mt-0.5 bg-white" /></label>
-                    <label>Size <input id="pos_nama_size" type="number" min="10" max="200" class="w-full border border-slate-300 rounded-lg px-2 py-1 mt-0.5 bg-white" /></label>
-                    <label>Warna <input id="pos_nama_color" type="color" class="w-full h-7 border border-slate-300 rounded-lg mt-0.5 bg-white" /></label>
-                  </div>
-                </div>
-                <div class="border border-slate-200 rounded-xl p-3 space-y-2 bg-red-50/30">
-                  <div class="font-semibold text-red-800">Detail (NIM / Prodi / Asal)</div>
-                  <div class="grid grid-cols-2 gap-2">
-                    <label>X <input id="pos_detail_x" type="number" step="0.001" min="0" max="1" class="w-full border border-slate-300 rounded-lg px-2 py-1 mt-0.5 bg-white" /></label>
-                    <label>Y <input id="pos_detail_y" type="number" step="0.001" min="0" max="1" class="w-full border border-slate-300 rounded-lg px-2 py-1 mt-0.5 bg-white" /></label>
-                    <label>Size <input id="pos_detail_size" type="number" min="10" max="200" class="w-full border border-slate-300 rounded-lg px-2 py-1 mt-0.5 bg-white" /></label>
-                    <label>Warna <input id="pos_detail_color" type="color" class="w-full h-7 border border-slate-300 rounded-lg mt-0.5 bg-white" /></label>
-                  </div>
-                </div>
-                <div class="border border-slate-200 rounded-xl p-3 space-y-2 bg-red-50/30">
-                  <div class="font-semibold text-red-800">Peran</div>
-                  <div class="grid grid-cols-2 gap-2">
-                    <label>X <input id="pos_peran_x" type="number" step="0.001" min="0" max="1" class="w-full border border-slate-300 rounded-lg px-2 py-1 mt-0.5 bg-white" /></label>
-                    <label>Y <input id="pos_peran_y" type="number" step="0.001" min="0" max="1" class="w-full border border-slate-300 rounded-lg px-2 py-1 mt-0.5 bg-white" /></label>
-                    <label>Size <input id="pos_peran_size" type="number" min="10" max="200" class="w-full border border-slate-300 rounded-lg px-2 py-1 mt-0.5 bg-white" /></label>
-                    <label>Warna <input id="pos_peran_color" type="color" class="w-full h-7 border border-slate-300 rounded-lg mt-0.5 bg-white" /></label>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- LIVE PREVIEW A4 LANDSCAPE -->
-            <div class="border-t border-slate-200 pt-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div class="text-xs font-bold text-slate-800">Live Preview Tata Letak Sertifikat (A4 Landscape)</div>
-                  <div class="text-[11px] text-slate-500">Ubah X, Y, Size, Warna, centang elemen, atau drag langsung teks di kanvas untuk melihat posisi secara real-time.</div>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 text-xs">
-                  <select id="previewTargetSelect" class="border border-slate-300 rounded-xl px-2.5 py-1.5 bg-white font-medium">
-                    <option value="nomor">Drag: Nomor Sertifikat</option>
-                    <option value="nama" selected>Drag: Nama Peserta</option>
-                    <option value="detail">Drag: Detail (NIM / Prodi / Asal)</option>
-                    <option value="peran">Drag: Peran</option>
-                  </select>
-                  <button type="button" id="resetPosBtn" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-red-50 font-medium cursor-pointer">
-                    Reset Posisi Default
-                  </button>
-                </div>
-              </div>
-
-              <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs bg-red-50/40 border border-red-100 rounded-2xl p-3">
-                <input id="sampleNomor" type="text" value="0042/PSIB-UMM/2026" placeholder="Contoh No. Sertifikat" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-mono" />
-                <input id="sampleNama" type="text" value="Ahmad Fauzan Hakim" placeholder="Contoh Nama Peserta" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
-                <input id="sampleDetail" type="text" value="202410110110001 | Teknik Informatika | UMM" placeholder="Contoh Detail" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
-                <input id="samplePeran" type="text" value="Peserta" placeholder="Contoh Peran" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
-              </div>
-
-              <div class="relative w-full aspect-[297/210] rounded-2xl overflow-hidden border-2 border-red-200 bg-slate-100 shadow-inner">
-                <canvas id="certPreviewCanvas" width="1403" height="992" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
-              </div>
-              <div id="previewStatus" class="text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
-                <span id="previewTemplateNote">Template: Default</span>
-                <span id="previewCoordsNote">Nama: X 0.50, Y 0.44, Size 78</span>
-              </div>
-            </div>
-
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer">
-              Simpan Pengaturan Sertifikat
-            </button>
-          </form>
-        </section>
-      </div>
-
-      <!-- TAB 3: KELOLA KEGIATAN -->
-      <div id="tab-events" class="tab-panel hidden space-y-6">
-        <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-base font-bold text-slate-800">Daftar Kegiatan PSIB UMM</h2>
-              <p class="text-xs text-slate-500">Setiap kegiatan memiliki daftar peserta dan desain/tata letak sertifikat tersendiri.</p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button id="migrateLegacyBtn" type="button" class="px-3.5 py-2.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-900 text-xs font-semibold cursor-pointer">
-                Migrasi Data Lama → psib-2026
-              </button>
-              <button id="addEventBtn" type="button" class="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer">
-                + Tambah Kegiatan Baru
-              </button>
-            </div>
-          </div>
-
-          <div id="eventsListGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        </section>
-      </div>
-    </main>
-  </div>
-
-  <!-- MODAL TAMBAH / EDIT KEGIATAN -->
-  <div id="eventModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <form id="eventForm" class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
-      <div class="flex items-center justify-between">
-        <h3 id="eventModalTitle" class="text-base font-bold text-slate-900">Tambah Kegiatan Baru</h3>
-        <button type="button" id="closeEventModalBtn" class="text-slate-500 hover:text-slate-800 font-bold cursor-pointer">✕</button>
-      </div>
-
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">ID / Slug Kegiatan (tanpa spasi)</label>
-          <input id="evId" type="text" required placeholder="contoh: psib-ramadhan-2027" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono" />
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Nama Singkat Kegiatan</label>
-          <input id="evName" type="text" required placeholder="contoh: PSIB 2026" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Nama Lengkap Kegiatan (Opsional)</label>
-          <input id="evFullName" type="text" placeholder="contoh: Muhammadiyah Series" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Tagline (Opsional)</label>
-          <input id="evTagline" type="text" placeholder="contoh: Cerdas Mencerahkan" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-        </div>
-        <label class="inline-flex items-center gap-2 cursor-pointer pt-1">
-          <input id="evActive" type="checkbox" checked class="accent-red-700" />
-          <span class="font-medium text-slate-700">Tampilkan di Portal Publik (Aktif)</span>
-        </label>
-      </div>
-
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" id="cancelEventModalBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-medium cursor-pointer">Batal</button>
-        <button type="submit" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer">Simpan Kegiatan</button>
-      </div>
-    </form>
-  </div>
-
-  <!-- MODAL KONFIRMASI SELISIH UPLOAD -->
-  <div id="conflictModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-xl">
-      <div class="p-5 border-b border-slate-200 flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-bold text-slate-900">Konfirmasi Perubahan Data Peserta</h3>
-          <p class="text-xs text-slate-500">
-            Data baru ditemukan: <strong id="newInsertCount">0</strong> • Data lama berubah: <strong id="conflictCount">0</strong>
-          </p>
-        </div>
-        <button id="closeConflictModalBtn" type="button" class="text-slate-500 hover:text-slate-800 text-lg font-bold cursor-pointer">✕</button>
-      </div>
-
-      <div class="px-5 py-2.5 bg-red-50 flex flex-wrap gap-2 text-xs">
-        <span>Pilih semua untuk data selisih:</span>
-        <button type="button" data-bulk-choice="new" class="bulk-choice-btn px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 cursor-pointer">Semua File Baru</button>
-        <button type="button" data-bulk-choice="old" class="bulk-choice-btn px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 cursor-pointer">Semua Data Lama</button>
-      </div>
-
-      <div id="conflictList" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
-
-      <div class="p-4 border-t border-slate-200 flex justify-end gap-2 bg-slate-50">
-        <button id="cancelConflictModalBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-medium cursor-pointer">Batal</button>
-        <button id="confirmUploadBtn" type="button" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer">
-          Konfirmasi & Simpan
-        </button>
+    <!-- Hasil Pencarian -->
+    <div id="results" class="space-y-4">
+      <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-sm">
+        Ketik NIM lengkap atau beberapa karakter nama pada kolom di atas untuk menampilkan rekapan 12 sesi.
       </div>
     </div>
-  </div>
+  </main>
 
-  <!-- MODAL KONFIRMASI TINDAKAN -->
-  <div id="confirmActionModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
-      <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900">Konfirmasi Tindakan</h3>
-      <p id="confirmModalDesc" class="text-xs text-slate-600 leading-relaxed"></p>
-      <div id="confirmKeywordWrap" class="hidden">
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Ketik <span class="text-red-700 font-mono">HAPUS</span> untuk konfirmasi:</label>
-        <input id="confirmKeywordInput" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono" />
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" id="cancelConfirmModalBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-medium cursor-pointer">Batal</button>
-        <button type="button" id="confirmModalSubmitBtn" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer">Lanjutkan</button>
-      </div>
-    </div>
-  </div>
+  <!-- Message Box Pengganti alert() -->
+  <div id="toastBox" class="hidden fixed bottom-5 right-5 max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg z-50"></div>
 
-  <!-- MODAL TAMBAH / EDIT PESERTA -->
-  <div id="editModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <form id="editMahasiswaForm" class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
-      <div class="flex items-center justify-between">
-        <h3 id="editModalTitle" class="text-base font-bold text-slate-900">Edit Peserta</h3>
-        <button type="button" id="closeEditModalBtn" class="text-slate-500 hover:text-slate-800 font-bold cursor-pointer">✕</button>
-      </div>
-
-      <div class="grid sm:grid-cols-2 gap-3 text-xs">
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">NIM</label>
-          <input id="editNim" type="text" required class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono" />
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Nama Lengkap</label>
-          <input id="editNama" type="text" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Prodi</label>
-          <input id="editProdi" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Asal</label>
-          <input id="editAsal" type="text" placeholder="Fakultas / Instansi / Daerah" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Nomor Sertifikat</label>
-          <input id="editNoSertifikat" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono" />
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Peran</label>
-          <input id="editPeran" type="text" value="Peserta" placeholder="Peserta / Panitia / Pengelola" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
-        </div>
-      </div>
-
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" id="cancelEditModalBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-medium cursor-pointer">Batal</button>
-        <button type="submit" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer">Simpan Data</button>
-      </div>
-    </form>
-  </div>
-
-  <!-- TOAST MESSAGE BOX -->
-  <div id="toastBox" class="hidden fixed bottom-5 right-5 max-w-sm bg-slate-900 text-white text-xs px-4 py-3 rounded-xl shadow-lg z-50"></div>
+  <footer class="text-center text-xs text-slate-400 py-6">
+    PENCERAH — Pengajian Cendekiawan dan Ruhani Mahasiswa • "Cerdas Mencerahkan"
+  </footer>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
-      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, writeBatch
+      getFirestore, collection, query, where, getDocs, doc, getDoc, limit
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    // GANTI DENGAN KONFIGURASI FIREBASE PROJECT KAMU
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyCPjYox9dDzGmJ-4y-MpiD8poC-Bh2-GwE",
       authDomain: "sertifikat-psib.firebaseapp.com",
@@ -482,77 +80,58 @@
     };
 
     const app = initializeApp(FIREBASE_CONFIG);
-    const auth = getAuth(app);
     const db = getFirestore(app);
-
-    const DEFAULT_EVENT = {
-      id: "psib-2026",
-      name: "PSIB",
-      fullName: "Pusat Studi Islam Berkemajuan",
-      tagline: "Cerdas Mencerahkan",
-      active: true
-    };
 
     const DEFAULT_SETTINGS = {
       templateUrl: "",
-      titleText: "SERTIFIKAT",
-      subtitleText: "PSIB — Pusat Studi Islam Berkemajuan",
-      taglineText: "Muhammadiyah Update",
+      titleText: "SERTIFIKAT PENGHARGAAN",
+      subtitleText: "PENCERAH — Pengajian Cendekiawan dan Ruhani Mahasiswa",
+      taglineText: "Cerdas Mencerahkan",
       showNomor: true,
       showNama: true,
       showNim: true,
       showProdi: true,
-      showAsal: true,
+      showFakultas: true,
       showPeran: true,
       pos: {
         nomor: { x: 0.5, y: 0.24, size: 28, color: "#334155" },
         nama: { x: 0.5, y: 0.44, size: 78, color: "#0f172a" },
         detail: { x: 0.5, y: 0.56, size: 34, color: "#1e293b" },
-        peran: { x: 0.5, y: 0.65, size: 38, color: "#b91c1c" }
+        peran: { x: 0.5, y: 0.65, size: 38, color: "#047857" }
       }
     };
 
-    let eventsList = [];
-    let currentEventId = localStorage.getItem("psib_active_event_id") || "psib-2026";
-    let currentEventMeta = { ...DEFAULT_EVENT };
-    let sessionReads = 0;
-
-    let allRows = [];
-    let filteredRows = [];
-    let currentPage = 1;
-    let pageSize = 25;
-
-    let pendingUpload = {
-      newInserts: [],
-      conflicts: []
-    };
-
-    document.getElementById("projectIdLabel").textContent = FIREBASE_CONFIG.projectId;
-
-    const eventMahasiswaCol = (evId = currentEventId) => collection(db, "events", evId, "mahasiswa");
-    const eventMahasiswaDoc = (nim, evId = currentEventId) => doc(db, "events", evId, "mahasiswa", nim);
-    const eventCertDoc = (evId = currentEventId) => doc(db, "events", evId, "settings", "certificate");
-
-    function addReads(count) {
-      sessionReads += count;
-      const el = document.getElementById("readsCounter");
-      if (el) el.textContent = sessionReads.toLocaleString("id-ID");
-    }
+    let certSettings = { ...DEFAULT_SETTINGS };
+    let cachedMahasiswa = null;
+    let searchTimer = null;
 
     function showToast(msg) {
       const box = document.getElementById("toastBox");
       box.textContent = msg;
       box.classList.remove("hidden");
       clearTimeout(box._timer);
-      box._timer = setTimeout(() => box.classList.add("hidden"), 4000);
+      box._timer = setTimeout(() => box.classList.add("hidden"), 3500);
     }
 
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
+    async function loadCertSettings() {
+      try {
+        const snap = await getDoc(doc(db, "settings", "certificate"));
+        if (snap.exists()) {
+          certSettings = {
+            ...DEFAULT_SETTINGS,
+            ...snap.data(),
+            pos: { ...DEFAULT_SETTINGS.pos, ...(snap.data().pos || {}) }
+          };
+        }
+      } catch (err) {
+        console.warn("Menggunakan pengaturan sertifikat default:", err);
+      }
+    }
+
+    function isHadir(val) {
+      if (!val) return false;
+      const v = String(val).trim().toLowerCase();
+      return v === "zoom" || v === "youtube";
     }
 
     function isPengelola(peran) {
@@ -561,965 +140,293 @@
       return p.includes("pengelola") || p.includes("panitia");
     }
 
-    function openConfirmModal({ title, desc, requireKeyword = false, onConfirm }) {
-      document.getElementById("confirmModalTitle").textContent = title;
-      document.getElementById("confirmModalDesc").textContent = desc;
-      const kwWrap = document.getElementById("confirmKeywordWrap");
-      const kwInput = document.getElementById("confirmKeywordInput");
-      kwInput.value = "";
-      kwWrap.classList.toggle("hidden", !requireKeyword);
-
-      const submitBtn = document.getElementById("confirmModalSubmitBtn");
-      submitBtn.onclick = async () => {
-        if (requireKeyword && kwInput.value.trim() !== "HAPUS") {
-          showToast("Ketik HAPUS dengan huruf kapital untuk konfirmasi.");
-          return;
-        }
-        closeConfirmActionModal();
-        await onConfirm();
-      };
-
-      document.getElementById("confirmActionModal").classList.remove("hidden");
-    }
-
-    function closeConfirmActionModal() {
-      document.getElementById("confirmActionModal").classList.add("hidden");
-    }
-
-    // AUTH
-    onAuthStateChanged(auth, async (user) => {
-      const loginBox = document.getElementById("loginSection");
-      const dashBox = document.getElementById("dashboardSection");
-      if (user) {
-        loginBox.classList.add("hidden");
-        dashBox.classList.remove("hidden");
-        document.getElementById("adminEmailLabel").textContent = user.email;
-        await loadEvents();
-        await switchEvent(currentEventId, false);
-      } else {
-        loginBox.classList.remove("hidden");
-        dashBox.classList.add("hidden");
+    function hitungRekap(data) {
+      const sesi = [];
+      let hadirCount = 0;
+      for (let i = 1; i <= 12; i++) {
+        const raw = data[`sesi${i}`] ?? "-";
+        const clean = String(raw).trim() || "-";
+        const hadir = isHadir(clean);
+        if (hadir) hadirCount++;
+        sesi.push({ sesi: i, nilai: clean, hadir });
       }
-    });
-
-    function mapAuthError(code) {
-      switch (code) {
-        case "auth/invalid-credential":
-        case "auth/wrong-password":
-        case "auth/user-not-found":
-          return "Email atau password salah.";
-        case "auth/too-many-requests":
-          return "Terlalu banyak percobaan login. Silakan coba beberapa saat lagi.";
-        default:
-          return "Login gagal. Periksa koneksi dan akun admin Anda.";
-      }
+      const pengelola = isPengelola(data.peran);
+      const eligible = pengelola || hadirCount >= 8;
+      return { sesi, hadirCount, pengelola, eligible };
     }
 
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("loginEmail").value.trim();
-      const pass = document.getElementById("loginPassword").value;
-      const errEl = document.getElementById("loginError");
-      errEl.textContent = "";
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-      } catch (err) {
-        errEl.textContent = mapAuthError(err.code);
-      }
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await signOut(auth);
-    });
-
-    // TABS
-    function switchTab(tabName) {
-      document.querySelectorAll(".tab-panel").forEach((el) => {
-        el.classList.toggle("hidden", el.id !== `tab-${tabName}`);
-      });
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        const active = btn.dataset.tab === tabName;
-        btn.classList.toggle("border-white", active);
-        btn.classList.toggle("text-white", active);
-        btn.classList.toggle("bg-white/10", active);
-        btn.classList.toggle("border-transparent", !active);
-        btn.classList.toggle("text-red-100", !active);
-      });
-      if (tabName === "cert") renderCertPreview();
+    async function getAllCached() {
+      if (cachedMahasiswa) return cachedMahasiswa;
+      const q = query(collection(db, "mahasiswa"), limit(1500));
+      const snap = await getDocs(q);
+      cachedMahasiswa = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      return cachedMahasiswa;
     }
 
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
-
-    // EVENTS MANAGEMENT
-    async function loadEvents() {
-      const snap = await getDocs(collection(db, "events"));
-      addReads(Math.max(1, snap.size));
-      if (snap.empty) {
-        await setDoc(doc(db, "events", DEFAULT_EVENT.id), DEFAULT_EVENT);
-        eventsList = [{ ...DEFAULT_EVENT }];
-      } else {
-        eventsList = snap.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => String(a.id).localeCompare(String(b.id)));
-      }
-      renderEventSelector();
-      renderEventsGrid();
-    }
-
-    function renderEventSelector() {
-      const sel = document.getElementById("activeEventSelect");
-      sel.innerHTML = eventsList.map((ev) => (
-        `<option class="text-slate-900" value="${escapeHtml(ev.id)}">${escapeHtml(ev.name || ev.id)}</option>`
-      )).join("");
-      if (eventsList.some((e) => e.id === currentEventId)) {
-        sel.value = currentEventId;
-      } else if (eventsList.length) {
-        currentEventId = eventsList[0].id;
-        sel.value = currentEventId;
-      }
-    }
-
-    async function switchEvent(evId, showNotice = true) {
-      const found = eventsList.find((e) => e.id === evId) || eventsList[0] || DEFAULT_EVENT;
-      currentEventId = found.id;
-      currentEventMeta = { ...found };
-      localStorage.setItem("psib_active_event_id", currentEventId);
-
-      document.getElementById("activeEventSelect").value = currentEventId;
-      document.getElementById("certEventLabel").textContent = `${currentEventMeta.name} (${currentEventId})`;
-      document.getElementById("publicPortalLink").href = `index.html?event=${encodeURIComponent(currentEventId)}`;
-
-      renderEventsGrid();
-      await Promise.all([loadAllMahasiswa(), loadSettingsForm()]);
-      if (showNotice) showToast(`Beralih ke kegiatan: ${currentEventMeta.name}`);
-    }
-
-    document.getElementById("activeEventSelect").addEventListener("change", (e) => {
-      switchEvent(e.target.value, true);
-    });
-
-    function renderEventsGrid() {
-      const grid = document.getElementById("eventsListGrid");
-      if (!eventsList.length) {
-        grid.innerHTML = `<div class="text-xs text-slate-500 col-span-full py-6 text-center">Belum ada kegiatan.</div>`;
-        return;
-      }
-      grid.innerHTML = eventsList.map((ev) => {
-        const isCurrent = ev.id === currentEventId;
-        const badge = ev.active !== false
-          ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Aktif</span>`
-          : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold">Nonaktif</span>`;
-        return `
-          <div class="border ${isCurrent ? "border-red-500 bg-red-50/40" : "border-slate-200 bg-white"} rounded-2xl p-4 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="font-bold text-slate-900 text-sm">${escapeHtml(ev.name || ev.id)}</div>
-                <div class="text-[11px] font-mono text-slate-500">${escapeHtml(ev.id)}</div>
-              </div>
-              ${badge}
-            </div>
-            <div class="text-xs text-slate-600">${escapeHtml(ev.fullName || ev.tagline || "-")}</div>
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button type="button" data-ev-select="${escapeHtml(ev.id)}" class="ev-select-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${isCurrent ? "bg-red-700 text-white" : "bg-slate-900 text-white hover:bg-black"}">
-                ${isCurrent ? "Sedang Aktif" : "Kelola"}
-              </button>
-              <button type="button" data-ev-edit="${escapeHtml(ev.id)}" class="ev-edit-btn px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50 cursor-pointer">
-                Edit
-              </button>
-              ${eventsList.length > 1 ? `<button type="button" data-ev-delete="${escapeHtml(ev.id)}" class="ev-delete-btn px-3 py-1.5 rounded-lg bg-red-100 text-red-800 text-xs font-medium hover:bg-red-200 cursor-pointer">Hapus</button>` : ""}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    document.getElementById("eventsListGrid").addEventListener("click", (e) => {
-      const selBtn = e.target.closest(".ev-select-btn");
-      if (selBtn) {
-        switchEvent(selBtn.dataset.evSelect, true);
-        return;
-      }
-      const editBtn = e.target.closest(".ev-edit-btn");
-      if (editBtn) {
-        openEventModal(editBtn.dataset.evEdit);
-        return;
-      }
-      const delBtn = e.target.closest(".ev-delete-btn");
-      if (delBtn) {
-        const id = delBtn.dataset.evDelete;
-        openConfirmModal({
-          title: "Hapus Kegiatan?",
-          desc: `Tindakan ini akan menghapus metadata kegiatan "${id}" beserta peserta dan pengaturan sertifikat di dalamnya.`,
-          requireKeyword: true,
-          onConfirm: () => deleteEventFully(id)
-        });
-      }
-    });
-
-    async function deleteEventFully(evId) {
-      const mSnap = await getDocs(eventMahasiswaCol(evId));
-      const docs = mSnap.docs;
-      for (let i = 0; i < docs.length; i += 400) {
-        const batch = writeBatch(db);
-        docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
-        await batch.commit();
-      }
-      await deleteDoc(eventCertDoc(evId)).catch(() => {});
-      await deleteDoc(doc(db, "events", evId));
-      showToast(`Kegiatan "${evId}" berhasil dihapus.`);
-      await loadEvents();
-      if (currentEventId === evId && eventsList.length) {
-        await switchEvent(eventsList[0].id, false);
-      }
-    }
-
-    function openEventModal(id = null) {
-      const ev = id ? eventsList.find((x) => x.id === id) : null;
-      document.getElementById("eventModalTitle").textContent = ev ? "Edit Kegiatan" : "Tambah Kegiatan Baru";
-      document.getElementById("evId").value = ev?.id || "";
-      document.getElementById("evId").disabled = Boolean(ev);
-      document.getElementById("evName").value = ev?.name || "";
-      document.getElementById("evFullName").value = ev?.fullName || "";
-      document.getElementById("evTagline").value = ev?.tagline || "";
-      document.getElementById("evActive").checked = ev ? ev.active !== false : true;
-      document.getElementById("eventModal").classList.remove("hidden");
-    }
-
-    function closeEventModal() {
-      document.getElementById("eventModal").classList.add("hidden");
-    }
-
-    document.getElementById("addEventBtn").addEventListener("click", () => openEventModal(null));
-    document.getElementById("closeEventModalBtn").addEventListener("click", closeEventModal);
-    document.getElementById("cancelEventModalBtn").addEventListener("click", closeEventModal);
-
-    document.getElementById("eventForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const rawId = document.getElementById("evId").value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
-      if (!rawId) {
-        showToast("ID kegiatan tidak valid.");
-        return;
-      }
-      const payload = {
-        id: rawId,
-        name: document.getElementById("evName").value.trim(),
-        fullName: document.getElementById("evFullName").value.trim(),
-        tagline: document.getElementById("evTagline").value.trim(),
-        active: document.getElementById("evActive").checked
-      };
-      await setDoc(doc(db, "events", rawId), payload, { merge: true });
-      closeEventModal();
-      await loadEvents();
-      await switchEvent(rawId, false);
-      showToast(`Kegiatan "${payload.name}" berhasil disimpan.`);
-    });
-
-    document.getElementById("migrateLegacyBtn").addEventListener("click", () => {
-      openConfirmModal({
-        title: "Migrasi Data Lama ke psib-2026?",
-        desc: "Menyalin seluruh data dari koleksi root 'mahasiswa' dan 'settings/certificate' ke 'events/psib-2026' tanpa menghapus koleksi lama.",
-        requireKeyword: false,
-        onConfirm: async () => {
-          const oldSnap = await getDocs(collection(db, "mahasiswa"));
-          addReads(Math.max(1, oldSnap.size));
-          if (oldSnap.empty) {
-            showToast("Tidak ditemukan data pada koleksi lama 'mahasiswa'.");
-            return;
-          }
-          const rows = oldSnap.docs.map((d) => {
-            const data = d.data();
-            return {
-              nim: String(data.nim || d.id).trim(),
-              nama: String(data.nama || "").trim(),
-              prodi: String(data.prodi || "").trim(),
-              asal: String(data.asal || data.fakultas || "").trim(),
-              nomorSertifikat: String(data.nomorSertifikat || "").trim(),
-              peran: String(data.peran || "Peserta").trim()
-            };
-          });
-          await setDoc(doc(db, "events", "psib-2026"), {
-            id: "psib-2026",
-            name: "PSIB",
-            fullName: "Pusat Studi Islam Berkemajuan",
-            tagline: "Cerdas Mencerahkan",
-            active: true
-          }, { merge: true });
-
-          for (let i = 0; i < rows.length; i += 400) {
-            const batch = writeBatch(db);
-            rows.slice(i, i + 400).forEach((r) => {
-              batch.set(doc(db, "events", "psib-2026", "mahasiswa", r.nim), r, { merge: true });
-            });
-            await batch.commit();
-          }
-
-          const oldCert = await getDoc(doc(db, "settings", "certificate")).catch(() => null);
-          if (oldCert && oldCert.exists()) {
-            await setDoc(eventCertDoc("psib-2026"), oldCert.data(), { merge: true });
-          }
-
-          await loadEvents();
-          await switchEvent("psib-2026", false);
-          showToast(`Migrasi selesai! ${rows.length} peserta disalin ke psib-2026.`);
-        }
-      });
-    });
-
-    // LOAD & RENDER MAHASISWA
-    async function loadAllMahasiswa() {
-      const snap = await getDocs(eventMahasiswaCol());
-      addReads(Math.max(1, snap.size));
-      allRows = snap.docs
-        .map((d) => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => String(a.nim || a.id).localeCompare(String(b.nim || b.id)));
-      updateStats();
-      applyFilter();
-    }
-
-    function updateStats() {
-      const total = allRows.length;
-      const withNomor = allRows.filter((r) => String(r.nomorSertifikat || "").trim() !== "").length;
-      const pengelolaCount = allRows.filter((r) => isPengelola(r.peran)).length;
-      document.getElementById("statTotal").textContent = total.toLocaleString("id-ID");
-      document.getElementById("statWithNomor").textContent = withNomor.toLocaleString("id-ID");
-      document.getElementById("statPengelola").textContent = pengelolaCount.toLocaleString("id-ID");
-    }
-
-    function applyFilter() {
-      const qText = (document.getElementById("tableSearch")?.value || "").trim().toLowerCase();
-      const roleFilter = document.getElementById("statusFilter")?.value || "all";
-
-      filteredRows = allRows.filter((item) => {
-        const matchText = !qText ||
-          String(item.nim || "").toLowerCase().includes(qText) ||
-          String(item.nama || "").toLowerCase().includes(qText) ||
-          String(item.prodi || "").toLowerCase().includes(qText) ||
-          String(item.asal || "").toLowerCase().includes(qText) ||
-          String(item.peran || "").toLowerCase().includes(qText) ||
-          String(item.nomorSertifikat || "").toLowerCase().includes(qText);
-
-        const matchRole =
-          roleFilter === "all" ||
-          (roleFilter === "pengelola" && isPengelola(item.peran)) ||
-          (roleFilter === "peserta" && !isPengelola(item.peran));
-
-        return matchText && matchRole;
-      });
-
-      currentPage = 1;
-      renderTable();
-    }
-
-    function renderTable() {
-      const tbody = document.getElementById("mahasiswaTbody");
-      const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
-      const start = (currentPage - 1) * pageSize;
-      const slice = filteredRows.slice(start, start + pageSize);
-
-      document.getElementById("pageInfo").textContent =
-        `Halaman ${currentPage} dari ${totalPages} (Menampilkan ${slice.length} dari ${filteredRows.length} data terfilter / ${allRows.length} total)`;
-
-      if (!slice.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-500 text-xs">Tidak ada data peserta pada kegiatan ini.</td></tr>`;
+    async function cariMahasiswa(keyword) {
+      const term = keyword.trim();
+      const resultsEl = document.getElementById("results");
+      if (!term) {
+        resultsEl.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-sm">Ketik NIM lengkap atau beberapa karakter nama pada kolom di atas untuk menampilkan rekapan 12 sesi.</div>`;
         return;
       }
 
-      tbody.innerHTML = slice.map((m) => `
-        <tr class="border-b border-slate-100 hover:bg-red-50/40 text-xs">
-          <td class="px-3 py-2.5 font-mono whitespace-nowrap">${escapeHtml(m.nim || m.id)}</td>
-          <td class="px-3 py-2.5 font-medium whitespace-nowrap">${escapeHtml(m.nama || "")}</td>
-          <td class="px-3 py-2.5 whitespace-nowrap">${escapeHtml(m.prodi || "-")}</td>
-          <td class="px-3 py-2.5 whitespace-nowrap">${escapeHtml(m.asal || "-")}</td>
-          <td class="px-3 py-2.5 font-mono whitespace-nowrap">${escapeHtml(m.nomorSertifikat || "-")}</td>
-          <td class="px-3 py-2.5 whitespace-nowrap">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${isPengelola(m.peran) ? "bg-red-100 text-red-800" : "bg-slate-100 text-slate-700"}">
-              ${escapeHtml(m.peran || "Peserta")}
-            </span>
-          </td>
-          <td class="px-3 py-2.5 whitespace-nowrap space-x-1">
-            <button type="button" data-edit-id="${escapeHtml(m.id)}" class="row-edit-btn px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 cursor-pointer">Edit</button>
-            <button type="button" data-delete-id="${escapeHtml(m.id)}" class="row-delete-btn px-2.5 py-1 rounded-lg bg-red-100 text-red-800 hover:bg-red-200 cursor-pointer">Hapus</button>
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    document.getElementById("mahasiswaTbody").addEventListener("click", (e) => {
-      const editBtn = e.target.closest(".row-edit-btn");
-      if (editBtn) {
-        openEditModal(editBtn.dataset.editId);
-        return;
-      }
-      const delBtn = e.target.closest(".row-delete-btn");
-      if (delBtn) {
-        const id = delBtn.dataset.deleteId;
-        openConfirmModal({
-          title: "Hapus Data Peserta?",
-          desc: `Apakah Anda yakin ingin menghapus peserta dengan NIM ${id} dari kegiatan ${currentEventMeta.name}?`,
-          requireKeyword: false,
-          onConfirm: async () => {
-            await deleteDoc(eventMahasiswaDoc(id));
-            await loadAllMahasiswa();
-            showToast(`Data NIM ${id} telah dihapus.`);
-          }
-        });
-      }
-    });
-
-    document.getElementById("tableSearch").addEventListener("input", applyFilter);
-    document.getElementById("statusFilter").addEventListener("change", applyFilter);
-    document.getElementById("pageSizeSelect").addEventListener("change", (e) => {
-      pageSize = Number(e.target.value) || 25;
-      currentPage = 1;
-      renderTable();
-    });
-    document.getElementById("prevPageBtn").addEventListener("click", () => {
-      currentPage = Math.max(1, currentPage - 1);
-      renderTable();
-    });
-    document.getElementById("nextPageBtn").addEventListener("click", () => {
-      const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
-      currentPage = Math.min(totalPages, currentPage + 1);
-      renderTable();
-    });
-
-    // UPLOAD EXCEL / CSV
-    function parseExcelRow(raw) {
-      const getVal = (keys) => {
-        for (const k of keys) {
-          const foundKey = Object.keys(raw).find((rk) => rk.trim().toUpperCase() === k);
-          if (foundKey !== undefined && raw[foundKey] !== null && raw[foundKey] !== "") {
-            return String(raw[foundKey]).trim();
-          }
-        }
-        return "";
-      };
-
-      const nim = getVal(["NIM"]);
-      if (!nim) return null;
-
-      return {
-        nim,
-        nama: getVal(["NAMA", "NAMA LENGKAP"]),
-        prodi: getVal(["PRODI", "PROGRAM STUDI"]),
-        asal: getVal(["ASAL", "FAKULTAS", "INSTANSI"]),
-        nomorSertifikat: getVal(["NOMOR SERTIFIKAT", "NO SERTIFIKAT", "NO_SERTIFIKAT"]),
-        peran: getVal(["PERAN"]) || "Peserta"
-      };
-    }
-
-    function describeDiff(oldItem, newItem) {
-      const diffs = [];
-      const fields = [
-        ["nama", "Nama"],
-        ["prodi", "Prodi"],
-        ["asal", "Asal"],
-        ["nomorSertifikat", "No. Sertifikat"],
-        ["peran", "Peran"]
-      ];
-      for (const [key, label] of fields) {
-        const oVal = String(oldItem[key] || "").trim();
-        const nVal = String(newItem[key] || "").trim();
-        if (oVal !== nVal) diffs.push(`${label}: "${oVal || "-"}" → "${nVal || "-"}"`);
-      }
-      return diffs;
-    }
-
-    document.getElementById("processUploadBtn").addEventListener("click", async () => {
-      const fileInput = document.getElementById("excelFile");
-      const mode = document.getElementById("uploadMode").value;
-      if (!fileInput.files.length) {
-        showToast("Pilih file Excel (.xlsx / .csv) terlebih dahulu.");
-        return;
-      }
+      resultsEl.innerHTML = `<div class="text-center text-emerald-700 py-8 text-sm font-medium">Mencari data...</div>`;
 
       try {
-        const buffer = await fileInput.files[0].arrayBuffer();
-        const wb = XLSX.read(buffer, { type: "array" });
-        const firstSheet = wb.Sheets[wb.SheetNames[0]];
-        const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
-        const parsed = jsonRows.map(parseExcelRow).filter(Boolean);
-
-        if (!parsed.length) {
-          showToast("Tidak ada baris valid dengan kolom NIM yang ditemukan.");
-          return;
+        let matched = [];
+        // Jika NIM lengkap (angka >= 6 digit), ambil dokumen langsung (hemat 1 read)
+        if (/^\d{6,}$/.test(term)) {
+          const directSnap = await getDoc(doc(db, "mahasiswa", term));
+          if (directSnap.exists()) {
+            matched = [{ id: directSnap.id, ...directSnap.data() }];
+          }
         }
 
-        if (mode === "overwrite") {
-          openConfirmModal({
-            title: "Timpa Seluruh Data Kegiatan Ini?",
-            desc: `Tindakan ini akan MENGHAPUS seluruh ${allRows.length} data lama di "${currentEventMeta.name}" dan menggantinya dengan ${parsed.length} data baru.`,
-            requireKeyword: true,
-            onConfirm: () => performOverwrite(parsed)
-          });
-          return;
-        }
-
-        const existingMap = new Map(allRows.map((r) => [String(r.nim || r.id).trim(), r]));
-        const newInserts = [];
-        const conflicts = [];
-
-        for (const item of parsed) {
-          const oldItem = existingMap.get(item.nim);
-          if (!oldItem) {
-            newInserts.push(item);
+        if (matched.length === 0) {
+          if (/^\d+$/.test(term)) {
+            const qNim = query(
+              collection(db, "mahasiswa"),
+              where("nim", ">=", term),
+              where("nim", "<=", term + "\uf8ff"),
+              limit(20)
+            );
+            const snap = await getDocs(qNim);
+            matched = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           } else {
-            const diffs = describeDiff(oldItem, item);
-            if (diffs.length > 0) conflicts.push({ oldData: oldItem, newData: item, diffs });
+            const all = await getAllCached();
+            const lower = term.toLowerCase();
+            matched = all.filter(item =>
+              String(item.nama || "").toLowerCase().includes(lower) ||
+              String(item.nim || "").toLowerCase().includes(lower)
+            ).slice(0, 25);
           }
         }
 
-        pendingUpload = { newInserts, conflicts };
-        if (conflicts.length > 0) {
-          openConflictModal();
-        } else {
-          await commitBatch(newInserts);
-          fileInput.value = "";
-          showToast(`Update selesai! ${newInserts.length} peserta baru ditambahkan.`);
-        }
+        renderResults(matched);
       } catch (err) {
         console.error(err);
-        showToast("Gagal membaca file Excel/CSV. Pastikan format file benar.");
+        resultsEl.innerHTML = `<div class="bg-rose-50 border border-rose-200 text-rose-700 p-4 rounded-xl text-sm">Gagal memuat data dari database. Pastikan konfigurasi Firebase sudah benar.</div>`;
       }
-    });
-
-    async function performOverwrite(parsed) {
-      for (let i = 0; i < allRows.length; i += 400) {
-        const batch = writeBatch(db);
-        allRows.slice(i, i + 400).forEach((r) => batch.delete(eventMahasiswaDoc(r.id)));
-        await batch.commit();
-      }
-      await commitBatch(parsed);
-      document.getElementById("excelFile").value = "";
-      showToast(`Berhasil menimpa data dengan ${parsed.length} peserta baru.`);
     }
 
-    async function commitBatch(items) {
-      for (let i = 0; i < items.length; i += 400) {
-        const batch = writeBatch(db);
-        items.slice(i, i + 400).forEach((item) => {
-          batch.set(eventMahasiswaDoc(item.nim), item, { merge: true });
-        });
-        await batch.commit();
-      }
-      await loadAllMahasiswa();
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
     }
 
-    function openConflictModal() {
-      document.getElementById("newInsertCount").textContent = pendingUpload.newInserts.length;
-      document.getElementById("conflictCount").textContent = pendingUpload.conflicts.length;
-      document.getElementById("conflictList").innerHTML = pendingUpload.conflicts.map((c, idx) => `
-        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
-          <div>
-            <span class="font-bold text-slate-900">${escapeHtml(c.newData.nama)}</span>
-            <span class="font-mono text-xs text-slate-600 ml-2">(${escapeHtml(c.newData.nim)})</span>
-          </div>
-          <ul class="text-xs text-slate-700 mt-2 list-disc pl-5 space-y-0.5">
-            ${c.diffs.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}
-          </ul>
-          <div class="mt-3 flex flex-wrap gap-4 text-xs">
-            <label class="inline-flex items-center gap-1.5 cursor-pointer">
-              <input type="radio" name="conf_${idx}" value="new" checked class="accent-red-700" />
-              <span>Pakai data file baru</span>
-            </label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer">
-              <input type="radio" name="conf_${idx}" value="old" class="accent-red-700" />
-              <span>Pertahankan data lama</span>
-            </label>
-          </div>
-        </div>
-      `).join("");
-      document.getElementById("conflictModal").classList.remove("hidden");
-    }
-
-    function closeConflictModal() {
-      document.getElementById("conflictModal").classList.add("hidden");
-    }
-
-    document.getElementById("closeConflictModalBtn").addEventListener("click", closeConflictModal);
-    document.getElementById("cancelConflictModalBtn").addEventListener("click", closeConflictModal);
-    document.querySelectorAll(".bulk-choice-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const choice = btn.dataset.bulkChoice;
-        pendingUpload.conflicts.forEach((_, idx) => {
-          const radio = document.querySelector(`input[name="conf_${idx}"][value="${choice}"]`);
-          if (radio) radio.checked = true;
-        });
-      });
-    });
-
-    document.getElementById("confirmUploadBtn").addEventListener("click", async () => {
-      const toSave = [...pendingUpload.newInserts];
-      pendingUpload.conflicts.forEach((c, idx) => {
-        const chosen = document.querySelector(`input[name="conf_${idx}"]:checked`)?.value || "new";
-        if (chosen === "new") toSave.push(c.newData);
-      });
-      await commitBatch(toSave);
-      closeConflictModal();
-      document.getElementById("excelFile").value = "";
-      showToast(`Data berhasil disimpan! (${toSave.length} baris diproses)`);
-    });
-
-    // MODAL CONFIRM ACTION
-    document.getElementById("cancelConfirmModalBtn").addEventListener("click", closeConfirmActionModal);
-
-    // MODAL TAMBAH / EDIT PESERTA
-    function openEditModal(id = null) {
-      const existing = id ? allRows.find((r) => r.id === id) : null;
-      document.getElementById("editModalTitle").textContent = existing ? "Edit Data Peserta" : "Tambah Peserta Baru";
-      document.getElementById("editNim").value = existing?.nim || "";
-      document.getElementById("editNim").disabled = Boolean(existing);
-      document.getElementById("editNama").value = existing?.nama || "";
-      document.getElementById("editProdi").value = existing?.prodi || "";
-      document.getElementById("editAsal").value = existing?.asal || "";
-      document.getElementById("editNoSertifikat").value = existing?.nomorSertifikat || "";
-      document.getElementById("editPeran").value = existing?.peran || "Peserta";
-      document.getElementById("editModal").classList.remove("hidden");
-    }
-
-    function closeEditModal() {
-      document.getElementById("editModal").classList.add("hidden");
-    }
-
-    document.getElementById("addMahasiswaBtn").addEventListener("click", () => openEditModal(null));
-    document.getElementById("closeEditModalBtn").addEventListener("click", closeEditModal);
-    document.getElementById("cancelEditModalBtn").addEventListener("click", closeEditModal);
-
-    document.getElementById("editMahasiswaForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const nim = document.getElementById("editNim").value.trim();
-      if (!nim) {
-        showToast("NIM wajib diisi.");
+    function renderResults(items) {
+      const resultsEl = document.getElementById("results");
+      if (!items.length) {
+        resultsEl.innerHTML = `<div class="bg-amber-50 border border-amber-200 text-amber-800 p-5 rounded-xl text-center text-sm">Data tidak ditemukan. Periksa kembali NIM atau ejaan nama.</div>`;
         return;
       }
-      const payload = {
-        nim,
-        nama: document.getElementById("editNama").value.trim(),
-        prodi: document.getElementById("editProdi").value.trim(),
-        asal: document.getElementById("editAsal").value.trim(),
-        nomorSertifikat: document.getElementById("editNoSertifikat").value.trim(),
-        peran: document.getElementById("editPeran").value.trim() || "Peserta"
-      };
-      await setDoc(eventMahasiswaDoc(nim), payload, { merge: true });
-      closeEditModal();
-      await loadAllMahasiswa();
-      showToast("Data peserta berhasil disimpan.");
-    });
 
-    // PENGATURAN SERTIFIKAT PER KEGIATAN
-    function fillPosInputs(key, posObj) {
-      document.getElementById(`pos_${key}_x`).value = parseCoord3(posObj.x, 0.5);
-      document.getElementById(`pos_${key}_y`).value = parseCoord3(posObj.y, 0.5);
-      document.getElementById(`pos_${key}_size`).value = posObj.size;
-      document.getElementById(`pos_${key}_color`).value = posObj.color;
+      resultsEl.innerHTML = items.map(m => {
+        const { sesi, hadirCount, pengelola, eligible } = hitungRekap(m);
+        const peranLabel = m.peran || "Peserta";
+        const statusBadge = eligible
+          ? `<span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Berhak Sertifikat (${pengelola ? "Pengelola/Panitia" : hadirCount + "/12 Sesi"})</span>`
+          : `<span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Belum Memenuhi Syarat (${hadirCount}/12 Sesi, min. 8)</span>`;
+
+        const sesiGrid = sesi.map(s => {
+          const badgeClass = s.hadir
+            ? "bg-emerald-50 border-emerald-300 text-emerald-900"
+            : "bg-slate-50 border-slate-200 text-slate-400";
+          return `
+            <div class="border ${badgeClass} rounded-xl p-2.5 text-center">
+              <div class="text-[11px] font-medium opacity-75">SESI ${s.sesi}</div>
+              <div class="text-xs font-bold mt-0.5">${escapeHtml(s.nilai)}</div>
+            </div>
+          `;
+        }).join("");
+
+        const actionArea = eligible
+          ? `
+            <div class="flex flex-wrap items-center gap-2.5 mt-4 pt-4 border-t border-slate-100">
+              <button onclick="window.downloadCert('${m.id}', 'png')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition cursor-pointer">
+                Download PNG (A4 Landscape)
+              </button>
+              <button onclick="window.downloadCert('${m.id}', 'pdf')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium transition cursor-pointer">
+                Download PDF (A4 Landscape)
+              </button>
+            </div>
+          `
+          : `
+            <div class="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-500">
+              Tombol unduh sertifikat otomatis muncul jika kehadiran peserta minimal <strong>8 dari 12 sesi</strong> (atau berstatus Pengelola/Panitia).
+            </div>
+          `;
+
+        return `
+          <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6">
+            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-lg font-bold text-slate-900">${escapeHtml(m.nama || "-")}</h2>
+                  <span class="text-xs px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-medium">${escapeHtml(peranLabel)}</span>
+                </div>
+                <p class="text-sm text-slate-600 mt-1">
+                  NIM: <strong class="font-mono text-slate-800">${escapeHtml(m.nim || m.id)}</strong>
+                  ${m.prodi ? ` • ${escapeHtml(m.prodi)}` : ""}
+                  ${m.fakultas ? ` • Fakultas ${escapeHtml(m.fakultas)}` : ""}
+                </p>
+                ${m.nomorSertifikat ? `<p class="text-xs text-slate-500 mt-1">No. Sertifikat: <span class="font-mono">${escapeHtml(m.nomorSertifikat)}</span></p>` : ""}
+              </div>
+              <div class="shrink-0">${statusBadge}</div>
+            </div>
+
+            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-12 gap-2 mt-4">
+              ${sesiGrid}
+            </div>
+            ${actionArea}
+          </article>
+        `;
+      }).join("");
+
+      window.__lastMatchedMap = Object.fromEntries(items.map(i => [i.id, i]));
     }
 
-    function parseCoord3(val, fallback) {
-      const n = Number(val);
-      if (!Number.isFinite(n)) return fallback;
-      const clamped = Math.min(1, Math.max(0, n));
-      return Math.round(clamped * 1000) / 1000;
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
     }
 
-    function readPosInputs(key) {
-      const rawX = document.getElementById(`pos_${key}_x`).value;
-      const rawY = document.getElementById(`pos_${key}_y`).value;
-      return {
-        x: rawX === "" ? 0.5 : parseCoord3(rawX, 0.5),
-        y: rawY === "" ? 0.5 : parseCoord3(rawY, 0.5),
-        size: parseInt(document.getElementById(`pos_${key}_size`).value, 10) || 32,
-        color: document.getElementById(`pos_${key}_color`).value || "#0f172a"
-      };
-    }
-
-    async function loadSettingsForm() {
-      let s = { ...DEFAULT_SETTINGS, pos: { ...DEFAULT_SETTINGS.pos } };
-      try {
-        const snap = await getDoc(eventCertDoc());
-        addReads(1);
-        if (snap.exists()) {
-          const data = snap.data();
-          s = {
-            ...DEFAULT_SETTINGS,
-            ...data,
-            pos: {
-              nomor: { ...DEFAULT_SETTINGS.pos.nomor, ...(data.pos?.nomor || {}) },
-              nama: { ...DEFAULT_SETTINGS.pos.nama, ...(data.pos?.nama || {}) },
-              detail: { ...DEFAULT_SETTINGS.pos.detail, ...(data.pos?.detail || {}) },
-              peran: { ...DEFAULT_SETTINGS.pos.peran, ...(data.pos?.peran || {}) }
-            }
-          };
-        }
-      } catch (e) {
-        console.warn("Gagal memuat pengaturan sertifikat:", e);
-      }
-
-      document.getElementById("certTemplateUrl").value = s.templateUrl || "";
-      document.getElementById("certTitle").value = s.titleText || "";
-      document.getElementById("certSubtitle").value = s.subtitleText || "";
-      document.getElementById("certTagline").value = s.taglineText || "";
-
-      document.getElementById("showNomor").checked = Boolean(s.showNomor);
-      document.getElementById("showNama").checked = Boolean(s.showNama);
-      document.getElementById("showNim").checked = Boolean(s.showNim);
-      document.getElementById("showProdi").checked = Boolean(s.showProdi);
-      document.getElementById("showAsal").checked = Boolean(s.showAsal);
-      document.getElementById("showPeran").checked = Boolean(s.showPeran);
-
-      fillPosInputs("nomor", s.pos.nomor);
-      fillPosInputs("nama", s.pos.nama);
-      fillPosInputs("detail", s.pos.detail);
-      fillPosInputs("peran", s.pos.peran);
-      await renderCertPreview();
-    }
-
-    document.getElementById("certFileInput").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      if (file.size > 700 * 1024) {
-        showToast("Peringatan: Ukuran file di atas 700 KB, sebaiknya gunakan URL gambar agar ringan.");
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById("certTemplateUrl").value = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById("certSettingsForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const payload = {
-        templateUrl: document.getElementById("certTemplateUrl").value.trim(),
-        titleText: document.getElementById("certTitle").value.trim(),
-        subtitleText: document.getElementById("certSubtitle").value.trim(),
-        taglineText: document.getElementById("certTagline").value.trim(),
-        showNomor: document.getElementById("showNomor").checked,
-        showNama: document.getElementById("showNama").checked,
-        showNim: document.getElementById("showNim").checked,
-        showProdi: document.getElementById("showProdi").checked,
-        showAsal: document.getElementById("showAsal").checked,
-        showPeran: document.getElementById("showPeran").checked,
-        pos: {
-          nomor: readPosInputs("nomor"),
-          nama: readPosInputs("nama"),
-          detail: readPosInputs("detail"),
-          peran: readPosInputs("peran")
-        }
-      };
-      await setDoc(eventCertDoc(), payload, { merge: true });
-      showToast(`Pengaturan sertifikat "${currentEventMeta.name}" berhasil disimpan!`);
-    });
-
-    // LIVE CANVAS PREVIEW & DRAG TATA LETAK
-    const previewCanvas = document.getElementById("certPreviewCanvas");
-    const previewCtx = previewCanvas.getContext("2d");
-    let templateImgCache = { url: "", img: null };
-    let draggingKey = null;
-
-    function getSampleTexts() {
-      const nomorRaw = document.getElementById("sampleNomor").value.trim();
-      const namaRaw = document.getElementById("sampleNama").value.trim();
-      const detailRaw = document.getElementById("sampleDetail").value.trim();
-      const peranRaw = document.getElementById("samplePeran").value.trim();
-      return {
-        nomor: document.getElementById("showNomor").checked && nomorRaw ? nomorRaw : "",
-        nama: document.getElementById("showNama").checked && namaRaw ? namaRaw.toUpperCase() : "",
-        detail: document.getElementById("showNim").checked || document.getElementById("showProdi").checked || document.getElementById("showAsal").checked ? detailRaw : "",
-        peran: document.getElementById("showPeran").checked ? (peranRaw || "Peserta") : ""
-      };
-    }
-
-    function drawDefaultCertPreview(ctx, W, H) {
-      ctx.fillStyle = "#fffdfd";
+    function drawDefaultBackground(ctx, W, H) {
+      ctx.fillStyle = "#fffdf7";
       ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = "#b91c1c";
-      ctx.lineWidth = 10;
-      ctx.strokeRect(28, 28, W - 56, H - 56);
-      ctx.strokeStyle = "#d97706";
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(42, 42, W - 84, H - 84);
 
-      const title = document.getElementById("certTitle").value.trim() || "SERTIFIKAT";
-      const subtitle = document.getElementById("certSubtitle").value.trim() || "PSIB — Pusat Studi Islam Berkemajuan";
-      const tagline = document.getElementById("certTagline").value.trim() || "Muhammadiyah Update";
+      ctx.strokeStyle = "#047857";
+      ctx.lineWidth = 28;
+      ctx.strokeRect(70, 70, W - 140, H - 140);
+
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(105, 105, W - 210, H - 210);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#065f46";
+      ctx.font = "bold 72px Georgia, serif";
+      ctx.fillText(certSettings.titleText || "SERTIFIKAT PENGHARGAAN", W * 0.5, H * 0.16);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 40px sans-serif";
+      ctx.fillText(certSettings.subtitleText || "PENCERAH — Pengajian Cendekiawan dan Ruhani Mahasiswa", W * 0.5, H * 0.33);
+
+      ctx.fillStyle = "#b45309";
+      ctx.font = "italic 34px Georgia, serif";
+      ctx.fillText(`"${certSettings.taglineText || "Cerdas Mencerahkan"}"`, W * 0.5, H * 0.78);
+    }
+
+    // Render Canvas A4 Landscape (3508 x 2480 px @ 300 DPI)
+    async function generateCertificateCanvas(m) {
+      const W = 3508;
+      const H = 2480;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      if (certSettings.templateUrl) {
+        try {
+          const bg = await loadImage(certSettings.templateUrl);
+          ctx.drawImage(bg, 0, 0, W, H);
+        } catch {
+          drawDefaultBackground(ctx, W, H);
+        }
+      } else {
+        drawDefaultBackground(ctx, W, H);
+      }
 
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = "#991b1b";
-      ctx.font = "bold 28px Georgia, serif";
-      ctx.fillText(title, W * 0.5, H * 0.13);
 
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 17px sans-serif";
-      ctx.fillText(subtitle, W * 0.5, H * 0.31);
+      if (certSettings.showNomor && m.nomorSertifikat) {
+        const p = certSettings.pos.nomor;
+        ctx.font = `600 ${p.size}px 'Courier New', monospace`;
+        ctx.fillStyle = p.color;
+        ctx.fillText(`Nomor: ${m.nomorSertifikat}`, W * p.x, H * p.y);
+      }
 
-      ctx.fillStyle = "#b45309";
-      ctx.font = "italic 15px Georgia, serif";
-      ctx.fillText(`"${tagline}"`, W * 0.5, H * 0.82);
+      if (certSettings.showNama && m.nama) {
+        const p = certSettings.pos.nama;
+        ctx.font = `bold ${p.size}px Georgia, serif`;
+        ctx.fillStyle = p.color;
+        ctx.fillText(String(m.nama).toUpperCase(), W * p.x, H * p.y);
+      }
+
+      const detailParts = [];
+      if (certSettings.showNim && (m.nim || m.id)) detailParts.push(`NIM: ${m.nim || m.id}`);
+      if (certSettings.showProdi && m.prodi) detailParts.push(m.prodi);
+      if (certSettings.showFakultas && m.fakultas) detailParts.push(`Fakultas ${m.fakultas}`);
+
+      if (detailParts.length > 0) {
+        const p = certSettings.pos.detail;
+        ctx.font = `500 ${p.size}px sans-serif`;
+        ctx.fillStyle = p.color;
+        ctx.fillText(detailParts.join("  |  "), W * p.x, H * p.y);
+      }
+
+      if (certSettings.showPeran) {
+        const p = certSettings.pos.peran;
+        const peranText = m.peran ? `Sebagai: ${m.peran}` : "Sebagai: Peserta";
+        ctx.font = `bold ${p.size}px sans-serif`;
+        ctx.fillStyle = p.color;
+        ctx.fillText(peranText, W * p.x, H * p.y);
+      }
+
+      return canvas;
     }
 
-    async function ensureTemplateImage(url) {
-      const noteEl = document.getElementById("previewTemplateNote");
-      if (!url) {
-        templateImgCache = { url: "", img: null };
-        noteEl.textContent = "Template: Default (Merah & Emas)";
-        return null;
+    window.downloadCert = async function(id, format) {
+      const m = window.__lastMatchedMap?.[id];
+      if (!m) return;
+      const { eligible } = hitungRekap(m);
+      if (!eligible) {
+        showToast("Maaf, data ini belum memenuhi syarat untuk mengunduh sertifikat.");
+        return;
       }
-      if (templateImgCache.url === url && templateImgCache.img) {
-        return templateImgCache.img;
+
+      showToast("Menyiapkan sertifikat A4 Landscape...");
+      const canvas = await generateCertificateCanvas(m);
+      const safeName = String(m.nama || id).replace(/[^a-zA-Z0-9_-]/g, "_");
+      const filename = `Sertifikat_PENCERAH_${safeName}`;
+
+      if (format === "png") {
+        const url = canvas.toDataURL("image/png");
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${filename}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast("Sertifikat PNG berhasil diunduh.");
+      } else if (format === "pdf") {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+        const imgData = canvas.toDataURL("image/png");
+        pdf.addImage(imgData, "PNG", 0, 0, 297, 210);
+        pdf.save(`${filename}.pdf`);
+        showToast("Sertifikat PDF berhasil diunduh.");
       }
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => {
-          templateImgCache = { url, img };
-          noteEl.textContent = "Template: Gambar Kustom Dimuat";
-          resolve(img);
-        };
-        img.onerror = () => {
-          templateImgCache = { url: "", img: null };
-          noteEl.textContent = "Template: Gagal memuat URL (pakai Default)";
-          resolve(null);
-        };
-        img.src = url;
+    };
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      await loadCertSettings();
+      const input = document.getElementById("searchInput");
+      input.addEventListener("input", (e) => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => cariMahasiswa(e.target.value), 300);
       });
-    }
-
-    async function renderCertPreview() {
-      if (!previewCanvas) return;
-      const W = previewCanvas.width;
-      const H = previewCanvas.height;
-      const scale = W / 3508;
-      const url = document.getElementById("certTemplateUrl").value.trim();
-      const img = await ensureTemplateImage(url);
-
-      if (img) {
-        previewCtx.drawImage(img, 0, 0, W, H);
-      } else {
-        drawDefaultCertPreview(previewCtx, W, H);
-      }
-
-      const samples = getSampleTexts();
-      const activeKey = document.getElementById("previewTargetSelect").value;
-      const configs = [
-        { key: "nomor", text: samples.nomor, font: (sz) => `600 ${sz}px 'Courier New', monospace` },
-        { key: "nama", text: samples.nama, font: (sz) => `bold ${sz}px Georgia, serif` },
-        { key: "detail", text: samples.detail, font: (sz) => `500 ${sz}px sans-serif` },
-        { key: "peran", text: samples.peran, font: (sz) => `bold ${sz}px sans-serif` }
-      ];
-
-      previewCtx.textAlign = "center";
-      previewCtx.textBaseline = "middle";
-
-      for (const cfg of configs) {
-        if (!cfg.text) continue;
-        const p = readPosInputs(cfg.key);
-        const px = W * p.x;
-        const py = H * p.y;
-        const scaledSize = Math.max(10, Math.round(p.size * scale));
-
-        previewCtx.font = cfg.font(scaledSize);
-        const metrics = previewCtx.measureText(cfg.text);
-        const boxW = metrics.width + 24;
-        const boxH = scaledSize * 1.25;
-
-        if (cfg.key === activeKey || cfg.key === draggingKey) {
-          previewCtx.save();
-          previewCtx.setLineDash([8, 6]);
-          previewCtx.strokeStyle = "#dc2626";
-          previewCtx.lineWidth = 2.5;
-          previewCtx.fillStyle = "rgba(220, 38, 38, 0.08)";
-          previewCtx.fillRect(px - boxW / 2, py - boxH / 2, boxW, boxH);
-          previewCtx.strokeRect(px - boxW / 2, py - boxH / 2, boxW, boxH);
-          previewCtx.restore();
-        }
-
-        previewCtx.fillStyle = p.color;
-        previewCtx.fillText(cfg.text, px, py);
-      }
-
-      const curP = readPosInputs(activeKey);
-      document.getElementById("previewCoordsNote").textContent =
-        `${activeKey.toUpperCase()}: X ${curP.x.toFixed(3)}, Y ${curP.y.toFixed(3)}, Size ${curP.size}`;
-    }
-
-    function getCanvasNormCoords(evt) {
-      const rect = previewCanvas.getBoundingClientRect();
-      const x = Math.min(1, Math.max(0, (evt.clientX - rect.left) / rect.width));
-      const y = Math.min(1, Math.max(0, (evt.clientY - rect.top) / rect.height));
-      return { x: Number(x.toFixed(3)), y: Number(y.toFixed(3)) };
-    }
-
-    function hitTestElement(normX, normY) {
-      const keys = ["nomor", "nama", "detail", "peran"];
-      let bestKey = null;
-      let bestDist = Infinity;
-      for (const k of keys) {
-        const p = readPosInputs(k);
-        const dx = (normX - p.x) * 1.4;
-        const dy = (normY - p.y) * 2.2;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 0.22 && dist < bestDist) {
-          bestDist = dist;
-          bestKey = k;
-        }
-      }
-      return bestKey;
-    }
-
-    previewCanvas.addEventListener("pointerdown", (e) => {
-      const { x, y } = getCanvasNormCoords(e);
-      const hit = hitTestElement(x, y) || document.getElementById("previewTargetSelect").value;
-      draggingKey = hit;
-      document.getElementById("previewTargetSelect").value = hit;
-      previewCanvas.setPointerCapture(e.pointerId);
-      document.getElementById(`pos_${hit}_x`).value = x;
-      document.getElementById(`pos_${hit}_y`).value = y;
-      renderCertPreview();
     });
-
-    previewCanvas.addEventListener("pointermove", (e) => {
-      if (!draggingKey) return;
-      const { x, y } = getCanvasNormCoords(e);
-      document.getElementById(`pos_${draggingKey}_x`).value = x;
-      document.getElementById(`pos_${draggingKey}_y`).value = y;
-      renderCertPreview();
-    });
-
-    function finishPreviewDrag() {
-      draggingKey = null;
-      renderCertPreview();
-    }
-    previewCanvas.addEventListener("pointerup", finishPreviewDrag);
-    previewCanvas.addEventListener("pointercancel", finishPreviewDrag);
-
-    document.getElementById("resetPosBtn").addEventListener("click", () => {
-      fillPosInputs("nomor", DEFAULT_SETTINGS.pos.nomor);
-      fillPosInputs("nama", DEFAULT_SETTINGS.pos.nama);
-      fillPosInputs("detail", DEFAULT_SETTINGS.pos.detail);
-      fillPosInputs("peran", DEFAULT_SETTINGS.pos.peran);
-      renderCertPreview();
-      showToast("Posisi teks dikembalikan ke default.");
-    });
-
-    [
-      "certTemplateUrl", "certTitle", "certSubtitle", "certTagline",
-      "showNomor", "showNama", "showNim", "showProdi", "showAsal", "showPeran",
-      "sampleNomor", "sampleNama", "sampleDetail", "samplePeran", "previewTargetSelect",
-      "pos_nomor_x", "pos_nomor_y", "pos_nomor_size", "pos_nomor_color",
-      "pos_nama_x", "pos_nama_y", "pos_nama_size", "pos_nama_color",
-      "pos_detail_x", "pos_detail_y", "pos_detail_size", "pos_detail_color",
-      "pos_peran_x", "pos_peran_y", "pos_peran_size", "pos_peran_color"
-    ].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.addEventListener("input", renderCertPreview);
-        el.addEventListener("change", renderCertPreview);
-      }
-    });
-
   </script>
 </body>
 </html>
