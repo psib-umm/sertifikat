@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Sertifikat PSIB — Admin</title>
+  <title>Dashboard Sertifikat PSIB UMM — Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -21,11 +21,11 @@
         <p class="text-xs text-slate-500 mt-1">Masuk menggunakan akun admin Firebase yang telah didaftarkan.</p>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Email Admin</label>
+        <label for="loginEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email Admin</label>
         <input id="loginEmail" type="email" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+        <label for="loginPassword" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
         <input id="loginPassword" type="password" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-600" />
       </div>
       <p id="loginError" class="text-xs text-red-600"></p>
@@ -47,7 +47,7 @@
                 <h1 class="text-lg md:text-xl font-bold">Dashboard Sertifikat PSIB UMM</h1>
                 <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-white border border-white/30">Multi-Kegiatan</span>
               </div>
-              <p class="text-xs text-red-100">Admin: <span id="adminEmailLabel"></span> • Proyek: psib-2026</p>
+              <p class="text-xs text-red-100">Admin: <span id="adminEmailLabel"></span> • Proyek: <span id="projectIdLabel">sertifikat-psib</span></p>
             </div>
           </div>
 
@@ -62,19 +62,19 @@
               Reads Sesi: <strong id="readsCounter" class="text-white">0</strong>
             </span>
             <a id="publicPortalLink" href="index.html" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-medium transition">Portal Mahasiswa ↗</a>
-            <button id="logoutBtn" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-black text-xs font-medium transition cursor-pointer">Keluar</button>
+            <button id="logoutBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-black text-xs font-medium transition cursor-pointer">Keluar</button>
           </div>
         </div>
 
         <!-- Navigasi Tab -->
         <nav class="flex flex-wrap gap-1 border-t border-white/15 pt-2">
-          <button data-tab="data" class="tab-btn px-4 py-2.5 text-xs font-semibold rounded-t-xl border-b-2 border-white text-white bg-white/10 cursor-pointer">
+          <button type="button" data-tab="data" class="tab-btn px-4 py-2.5 text-xs font-semibold rounded-t-xl border-b-2 border-white text-white bg-white/10 cursor-pointer">
             1. Data Peserta & Impor Excel
           </button>
-          <button data-tab="cert" class="tab-btn px-4 py-2.5 text-xs font-semibold rounded-t-xl border-b-2 border-transparent text-red-100 hover:text-white cursor-pointer">
+          <button type="button" data-tab="cert" class="tab-btn px-4 py-2.5 text-xs font-semibold rounded-t-xl border-b-2 border-transparent text-red-100 hover:text-white cursor-pointer">
             2. Desain & Tata Letak Sertifikat
           </button>
-          <button data-tab="events" class="tab-btn px-4 py-2.5 text-xs font-semibold rounded-t-xl border-b-2 border-transparent text-red-100 hover:text-white cursor-pointer">
+          <button type="button" data-tab="events" class="tab-btn px-4 py-2.5 text-xs font-semibold rounded-t-xl border-b-2 border-transparent text-red-100 hover:text-white cursor-pointer">
             3. Kelola Kegiatan
           </button>
         </nav>
@@ -112,10 +112,10 @@
               <option value="update">Update Saja (Tambah baru & konfirmasi jika ada selisih)</option>
               <option value="overwrite">Timpa Data Kegiatan Ini (Hapus & ganti baru)</option>
             </select>
-            <button id="processUploadBtn" class="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer">
+            <button id="processUploadBtn" type="button" class="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer">
               Proses Upload
             </button>
-            <button id="addMahasiswaBtn" class="ml-auto px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-semibold cursor-pointer">
+            <button id="addMahasiswaBtn" type="button" class="ml-auto px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-semibold cursor-pointer">
               + Tambah Peserta Manual
             </button>
           </div>
@@ -168,8 +168,8 @@
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-2">
             <span id="pageInfo"></span>
             <div class="space-x-2">
-              <button id="prevPageBtn" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-red-50 cursor-pointer">← Sebelumnya</button>
-              <button id="nextPageBtn" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-red-50 cursor-pointer">Berikutnya →</button>
+              <button id="prevPageBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-red-50 cursor-pointer">← Sebelumnya</button>
+              <button id="nextPageBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-red-50 cursor-pointer">Berikutnya →</button>
             </div>
           </div>
         </section>
@@ -283,10 +283,10 @@
               <p class="text-xs text-slate-500">Setiap kegiatan memiliki daftar peserta dan desain/tata letak sertifikat tersendiri.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button id="migrateLegacyBtn" class="px-3.5 py-2.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-900 text-xs font-semibold cursor-pointer">
+              <button id="migrateLegacyBtn" type="button" class="px-3.5 py-2.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-900 text-xs font-semibold cursor-pointer">
                 Migrasi Data Lama → psib-2026
               </button>
-              <button id="addEventBtn" class="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer">
+              <button id="addEventBtn" type="button" class="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer">
                 + Tambah Kegiatan Baru
               </button>
             </div>
@@ -346,7 +346,7 @@
             Data baru ditemukan: <strong id="newInsertCount">0</strong> • Data lama berubah: <strong id="conflictCount">0</strong>
           </p>
         </div>
-        <button id="closeConflictModalBtn" class="text-slate-500 hover:text-slate-800 text-lg font-bold cursor-pointer">✕</button>
+        <button id="closeConflictModalBtn" type="button" class="text-slate-500 hover:text-slate-800 text-lg font-bold cursor-pointer">✕</button>
       </div>
 
       <div class="px-5 py-2.5 bg-red-50 flex flex-wrap gap-2 text-xs">
@@ -358,8 +358,8 @@
       <div id="conflictList" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
 
       <div class="p-4 border-t border-slate-200 flex justify-end gap-2 bg-slate-50">
-        <button id="cancelConflictModalBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-medium cursor-pointer">Batal</button>
-        <button id="confirmUploadBtn" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer">
+        <button id="cancelConflictModalBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-medium cursor-pointer">Batal</button>
+        <button id="confirmUploadBtn" type="button" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-semibold cursor-pointer">
           Konfirmasi & Simpan
         </button>
       </div>
@@ -491,6 +491,8 @@
       conflicts: []
     };
 
+    document.getElementById("projectIdLabel").textContent = FIREBASE_CONFIG.projectId;
+
     const eventMahasiswaCol = (evId = currentEventId) => collection(db, "events", evId, "mahasiswa");
     const eventMahasiswaDoc = (nim, evId = currentEventId) => doc(db, "events", evId, "mahasiswa", nim);
     const eventCertDoc = (evId = currentEventId) => doc(db, "events", evId, "settings", "certificate");
@@ -564,6 +566,19 @@
       }
     });
 
+    function mapAuthError(code) {
+      switch (code) {
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found":
+          return "Email atau password salah.";
+        case "auth/too-many-requests":
+          return "Terlalu banyak percobaan login. Silakan coba beberapa saat lagi.";
+        default:
+          return "Login gagal. Periksa koneksi dan akun admin Anda.";
+      }
+    }
+
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = document.getElementById("loginEmail").value.trim();
@@ -572,8 +587,8 @@
       errEl.textContent = "";
       try {
         await signInWithEmailAndPassword(auth, email, pass);
-      } catch {
-        errEl.textContent = "Email atau password tidak sesuai. Silakan coba lagi.";
+      } catch (err) {
+        errEl.textContent = mapAuthError(err.code);
       }
     });
 
@@ -582,112 +597,156 @@
     });
 
     // TABS
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.tab;
-        document.querySelectorAll(".tab-btn").forEach(b => {
-          const active = b.dataset.tab === target;
-          b.classList.toggle("border-white", active);
-          b.classList.toggle("text-white", active);
-          b.classList.toggle("bg-white/10", active);
-          b.classList.toggle("border-transparent", !active);
-          b.classList.toggle("text-red-100", !active);
-        });
-        document.querySelectorAll(".tab-panel").forEach(p => {
-          p.classList.toggle("hidden", p.id !== `tab-${target}`);
-        });
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-panel").forEach((el) => {
+        el.classList.toggle("hidden", el.id !== `tab-${tabName}`);
       });
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle("border-white", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("bg-white/10", active);
+        btn.classList.toggle("border-transparent", !active);
+        btn.classList.toggle("text-red-100", !active);
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
-    // MANAJEMEN KEGIATAN
+    // EVENTS MANAGEMENT
     async function loadEvents() {
       const snap = await getDocs(collection(db, "events"));
       addReads(Math.max(1, snap.size));
-
       if (snap.empty) {
-        await setDoc(doc(db, "events", DEFAULT_EVENT.id), DEFAULT_EVENT, { merge: true });
-        eventsList = [DEFAULT_EVENT];
+        await setDoc(doc(db, "events", DEFAULT_EVENT.id), DEFAULT_EVENT);
+        eventsList = [{ ...DEFAULT_EVENT }];
       } else {
         eventsList = snap.docs
-          .map(d => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => String(a.name || a.id).localeCompare(String(b.name || b.id)));
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => String(a.id).localeCompare(String(b.id)));
       }
+      renderEventSelector();
+      renderEventsGrid();
+    }
 
-      if (!eventsList.some(e => e.id === currentEventId)) {
+    function renderEventSelector() {
+      const sel = document.getElementById("activeEventSelect");
+      sel.innerHTML = eventsList.map((ev) => (
+        `<option class="text-slate-900" value="${escapeHtml(ev.id)}">${escapeHtml(ev.name || ev.id)}</option>`
+      )).join("");
+      if (eventsList.some((e) => e.id === currentEventId)) {
+        sel.value = currentEventId;
+      } else if (eventsList.length) {
         currentEventId = eventsList[0].id;
+        sel.value = currentEventId;
       }
-
-      renderEventSelect();
-      renderEventsTab();
     }
 
-    function renderEventSelect() {
-      const select = document.getElementById("activeEventSelect");
-      select.innerHTML = eventsList.map(ev =>
-        `<option class="text-slate-900" value="${escapeHtml(ev.id)}" ${ev.id === currentEventId ? "selected" : ""}>${escapeHtml(ev.name || ev.id)}</option>`
-      ).join("");
-    }
-
-    function renderEventsTab() {
-      const grid = document.getElementById("eventsListGrid");
-      grid.innerHTML = eventsList.map(ev => {
-        const isCurrent = ev.id === currentEventId;
-        const activeBadge = ev.active !== false
-          ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-red-100 text-red-800 font-semibold">Aktif</span>`
-          : `<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-semibold">Arsip</span>`;
-        return `
-          <div class="border ${isCurrent ? "border-red-600 ring-1 ring-red-600/25 bg-red-50/30" : "border-slate-200 bg-white"} rounded-2xl p-4 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">${escapeHtml(ev.name || ev.id)}</h3>
-                <p class="text-[11px] font-mono text-slate-500">ID: ${escapeHtml(ev.id)}</p>
-              </div>
-              ${activeBadge}
-            </div>
-            ${ev.fullName ? `<p class="text-xs text-slate-600">${escapeHtml(ev.fullName)}</p>` : ""}
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button data-select-event="${escapeHtml(ev.id)}" class="btn-select-ev px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${isCurrent ? "bg-red-700 text-white" : "bg-slate-900 text-white hover:bg-black"}">
-                ${isCurrent ? "Sedang Dipilih" : "Kelola Kegiatan"}
-              </button>
-              <button data-edit-event="${escapeHtml(ev.id)}" class="btn-edit-ev px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-medium hover:bg-slate-50 cursor-pointer">
-                Edit
-              </button>
-              <a href="index.html?event=${encodeURIComponent(ev.id)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-800 text-xs font-medium hover:bg-red-100">
-                Link Publik ↗
-              </a>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function switchEvent(evId, showNotif = true) {
-      currentEventId = evId;
-      localStorage.setItem("psib_active_event_id", evId);
-      currentEventMeta = eventsList.find(e => e.id === evId) || { ...DEFAULT_EVENT, id: evId };
+    async function switchEvent(evId, showNotice = true) {
+      const found = eventsList.find((e) => e.id === evId) || eventsList[0] || DEFAULT_EVENT;
+      currentEventId = found.id;
+      currentEventMeta = { ...found };
+      localStorage.setItem("psib_active_event_id", currentEventId);
 
       document.getElementById("activeEventSelect").value = currentEventId;
-      document.getElementById("publicPortalLink").href = `index.html?event=${encodeURIComponent(currentEventId)}`;
       document.getElementById("certEventLabel").textContent = `${currentEventMeta.name} (${currentEventId})`;
+      document.getElementById("publicPortalLink").href = `index.html?event=${encodeURIComponent(currentEventId)}`;
 
-      renderEventsTab();
+      renderEventsGrid();
       await Promise.all([loadAllMahasiswa(), loadSettingsForm()]);
-      if (showNotif) showToast(`Beralih ke kegiatan: ${currentEventMeta.name}`);
+      if (showNotice) showToast(`Beralih ke kegiatan: ${currentEventMeta.name}`);
     }
 
     document.getElementById("activeEventSelect").addEventListener("change", (e) => {
       switchEvent(e.target.value, true);
     });
 
-    function openEventModal(evId = null) {
-      const existing = evId ? eventsList.find(e => e.id === evId) : null;
-      document.getElementById("eventModalTitle").textContent = existing ? "Edit Kegiatan" : "Tambah Kegiatan Baru";
-      document.getElementById("evId").value = existing?.id || "";
-      document.getElementById("evId").disabled = Boolean(existing);
-      document.getElementById("evName").value = existing?.name || "";
-      document.getElementById("evFullName").value = existing?.fullName || "";
-      document.getElementById("evTagline").value = existing?.tagline || "";
-      document.getElementById("evActive").checked = existing ? existing.active !== false : true;
+    function renderEventsGrid() {
+      const grid = document.getElementById("eventsListGrid");
+      if (!eventsList.length) {
+        grid.innerHTML = `<div class="text-xs text-slate-500 col-span-full py-6 text-center">Belum ada kegiatan.</div>`;
+        return;
+      }
+      grid.innerHTML = eventsList.map((ev) => {
+        const isCurrent = ev.id === currentEventId;
+        const badge = ev.active !== false
+          ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Aktif</span>`
+          : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold">Nonaktif</span>`;
+        return `
+          <div class="border ${isCurrent ? "border-red-500 bg-red-50/40" : "border-slate-200 bg-white"} rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-slate-900 text-sm">${escapeHtml(ev.name || ev.id)}</div>
+                <div class="text-[11px] font-mono text-slate-500">${escapeHtml(ev.id)}</div>
+              </div>
+              ${badge}
+            </div>
+            <div class="text-xs text-slate-600">${escapeHtml(ev.fullName || ev.tagline || "-")}</div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" data-ev-select="${escapeHtml(ev.id)}" class="ev-select-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${isCurrent ? "bg-red-700 text-white" : "bg-slate-900 text-white hover:bg-black"}">
+                ${isCurrent ? "Sedang Aktif" : "Kelola"}
+              </button>
+              <button type="button" data-ev-edit="${escapeHtml(ev.id)}" class="ev-edit-btn px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50 cursor-pointer">
+                Edit
+              </button>
+              ${eventsList.length > 1 ? `<button type="button" data-ev-delete="${escapeHtml(ev.id)}" class="ev-delete-btn px-3 py-1.5 rounded-lg bg-red-100 text-red-800 text-xs font-medium hover:bg-red-200 cursor-pointer">Hapus</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("eventsListGrid").addEventListener("click", (e) => {
+      const selBtn = e.target.closest(".ev-select-btn");
+      if (selBtn) {
+        switchEvent(selBtn.dataset.evSelect, true);
+        return;
+      }
+      const editBtn = e.target.closest(".ev-edit-btn");
+      if (editBtn) {
+        openEventModal(editBtn.dataset.evEdit);
+        return;
+      }
+      const delBtn = e.target.closest(".ev-delete-btn");
+      if (delBtn) {
+        const id = delBtn.dataset.evDelete;
+        openConfirmModal({
+          title: "Hapus Kegiatan?",
+          desc: `Tindakan ini akan menghapus metadata kegiatan "${id}" beserta peserta dan pengaturan sertifikat di dalamnya.`,
+          requireKeyword: true,
+          onConfirm: () => deleteEventFully(id)
+        });
+      }
+    });
+
+    async function deleteEventFully(evId) {
+      const mSnap = await getDocs(eventMahasiswaCol(evId));
+      const docs = mSnap.docs;
+      for (let i = 0; i < docs.length; i += 400) {
+        const batch = writeBatch(db);
+        docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+        await batch.commit();
+      }
+      await deleteDoc(eventCertDoc(evId)).catch(() => {});
+      await deleteDoc(doc(db, "events", evId));
+      showToast(`Kegiatan "${evId}" berhasil dihapus.`);
+      await loadEvents();
+      if (currentEventId === evId && eventsList.length) {
+        await switchEvent(eventsList[0].id, false);
+      }
+    }
+
+    function openEventModal(id = null) {
+      const ev = id ? eventsList.find((x) => x.id === id) : null;
+      document.getElementById("eventModalTitle").textContent = ev ? "Edit Kegiatan" : "Tambah Kegiatan Baru";
+      document.getElementById("evId").value = ev?.id || "";
+      document.getElementById("evId").disabled = Boolean(ev);
+      document.getElementById("evName").value = ev?.name || "";
+      document.getElementById("evFullName").value = ev?.fullName || "";
+      document.getElementById("evTagline").value = ev?.tagline || "";
+      document.getElementById("evActive").checked = ev ? ev.active !== false : true;
       document.getElementById("eventModal").classList.remove("hidden");
     }
 
@@ -699,16 +758,6 @@
     document.getElementById("closeEventModalBtn").addEventListener("click", closeEventModal);
     document.getElementById("cancelEventModalBtn").addEventListener("click", closeEventModal);
 
-    document.getElementById("eventsListGrid").addEventListener("click", (e) => {
-      const selBtn = e.target.closest(".btn-select-ev");
-      if (selBtn) {
-        switchEvent(selBtn.dataset.selectEvent, true);
-        return;
-      }
-      const editBtn = e.target.closest(".btn-edit-ev");
-      if (editBtn) openEventModal(editBtn.dataset.editEvent);
-    });
-
     document.getElementById("eventForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const rawId = document.getElementById("evId").value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
@@ -716,14 +765,13 @@
         showToast("ID kegiatan tidak valid.");
         return;
       }
-
       const payload = {
+        id: rawId,
         name: document.getElementById("evName").value.trim(),
         fullName: document.getElementById("evFullName").value.trim(),
         tagline: document.getElementById("evTagline").value.trim(),
         active: document.getElementById("evActive").checked
       };
-
       await setDoc(doc(db, "events", rawId), payload, { merge: true });
       closeEventModal();
       await loadEvents();
@@ -731,77 +779,96 @@
       showToast(`Kegiatan "${payload.name}" berhasil disimpan.`);
     });
 
-    // Migrasi data lama
     document.getElementById("migrateLegacyBtn").addEventListener("click", () => {
       openConfirmModal({
         title: "Migrasi Data Lama ke psib-2026?",
-        desc: "Seluruh data dari koleksi lama `mahasiswa` dan `settings/certificate` akan disalin ke `events/psib-2026/...`. Data lama tidak dihapus.",
+        desc: "Menyalin seluruh data dari koleksi root 'mahasiswa' dan 'settings/certificate' ke 'events/psib-2026' tanpa menghapus koleksi lama.",
         requireKeyword: false,
         onConfirm: async () => {
-          showToast("Memulai migrasi data lama...");
           const oldSnap = await getDocs(collection(db, "mahasiswa"));
-          addReads(oldSnap.size);
-          const oldRows = oldSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+          addReads(Math.max(1, oldSnap.size));
+          if (oldSnap.empty) {
+            showToast("Tidak ditemukan data pada koleksi lama 'mahasiswa'.");
+            return;
+          }
+          const rows = oldSnap.docs.map((d) => {
+            const data = d.data();
+            return {
+              nim: String(data.nim || d.id).trim(),
+              nama: String(data.nama || "").trim(),
+              prodi: String(data.prodi || "").trim(),
+              asal: String(data.asal || data.fakultas || "").trim(),
+              nomorSertifikat: String(data.nomorSertifikat || "").trim(),
+              peran: String(data.peran || "Peserta").trim()
+            };
+          });
+          await setDoc(doc(db, "events", "psib-2026"), {
+            id: "psib-2026",
+            name: "PSIB",
+            fullName: "Pusat Studi Islam Berkemajuan",
+            tagline: "Cerdas Mencerahkan",
+            active: true
+          }, { merge: true });
 
-          for (let i = 0; i < oldRows.length; i += 400) {
+          for (let i = 0; i < rows.length; i += 400) {
             const batch = writeBatch(db);
-            oldRows.slice(i, i + 400).forEach(item => {
-              batch.set(eventMahasiswaDoc(item.id, "psib-2026"), {
-                nim: item.nim || item.id,
-                nama: item.nama || "",
-                prodi: item.prodi || "",
-                asal: item.asal || item.fakultas || "",
-                nomorSertifikat: item.nomorSertifikat || "",
-                peran: item.peran || "Peserta"
-              }, { merge: true });
+            rows.slice(i, i + 400).forEach((r) => {
+              batch.set(doc(db, "events", "psib-2026", "mahasiswa", r.nim), r, { merge: true });
             });
             await batch.commit();
           }
 
-          const oldCert = await getDoc(doc(db, "settings", "certificate"));
-          if (oldCert.exists()) {
+          const oldCert = await getDoc(doc(db, "settings", "certificate")).catch(() => null);
+          if (oldCert && oldCert.exists()) {
             await setDoc(eventCertDoc("psib-2026"), oldCert.data(), { merge: true });
           }
 
+          await loadEvents();
           await switchEvent("psib-2026", false);
-          showToast(`Migrasi selesai! ${oldRows.length} data peserta berhasil disalin.`);
+          showToast(`Migrasi selesai! ${rows.length} peserta disalin ke psib-2026.`);
         }
       });
     });
 
-    // LOAD & RENDER DATA PESERTA
+    // LOAD & RENDER MAHASISWA
     async function loadAllMahasiswa() {
       const snap = await getDocs(eventMahasiswaCol());
       addReads(Math.max(1, snap.size));
-
       allRows = snap.docs
-        .map(d => ({ id: d.id, ...d.data() }))
+        .map((d) => ({ id: d.id, ...d.data() }))
         .sort((a, b) => String(a.nim || a.id).localeCompare(String(b.nim || b.id)));
-
+      updateStats();
       applyFilter();
-      renderStats();
+    }
+
+    function updateStats() {
+      const total = allRows.length;
+      const withNomor = allRows.filter((r) => String(r.nomorSertifikat || "").trim() !== "").length;
+      const pengelolaCount = allRows.filter((r) => isPengelola(r.peran)).length;
+      document.getElementById("statTotal").textContent = total.toLocaleString("id-ID");
+      document.getElementById("statWithNomor").textContent = withNomor.toLocaleString("id-ID");
+      document.getElementById("statPengelola").textContent = pengelolaCount.toLocaleString("id-ID");
     }
 
     function applyFilter() {
       const qText = (document.getElementById("tableSearch")?.value || "").trim().toLowerCase();
-      const statusFilter = document.getElementById("statusFilter")?.value || "all";
+      const roleFilter = document.getElementById("statusFilter")?.value || "all";
 
-      filteredRows = allRows.filter(item => {
-        const asalVal = item.asal || item.fakultas || "";
+      filteredRows = allRows.filter((item) => {
         const matchText = !qText ||
           String(item.nim || "").toLowerCase().includes(qText) ||
           String(item.nama || "").toLowerCase().includes(qText) ||
           String(item.prodi || "").toLowerCase().includes(qText) ||
-          String(asalVal).toLowerCase().includes(qText) ||
+          String(item.asal || "").toLowerCase().includes(qText) ||
           String(item.peran || "").toLowerCase().includes(qText) ||
           String(item.nomorSertifikat || "").toLowerCase().includes(qText);
 
-        const matchStatus =
-          statusFilter === "all" ||
-          (statusFilter === "pengelola" && isPengelola(item.peran)) ||
-          (statusFilter === "peserta" && !isPengelola(item.peran));
+        const matchRole =
+          roleFilter === "all" ||
+          (roleFilter === "pengelola" && isPengelola(item.peran)) ||
+          (roleFilter === "peserta" && !isPengelola(item.peran));
 
-        return matchText && matchStatus;
+        return matchText && matchRole;
       });
 
       currentPage = 1;
@@ -822,44 +889,46 @@
         return;
       }
 
-      tbody.innerHTML = slice.map(m => `
+      tbody.innerHTML = slice.map((m) => `
         <tr class="border-b border-slate-100 hover:bg-red-50/40 text-xs">
           <td class="px-3 py-2.5 font-mono whitespace-nowrap">${escapeHtml(m.nim || m.id)}</td>
           <td class="px-3 py-2.5 font-medium whitespace-nowrap">${escapeHtml(m.nama || "")}</td>
           <td class="px-3 py-2.5 whitespace-nowrap">${escapeHtml(m.prodi || "-")}</td>
-          <td class="px-3 py-2.5 whitespace-nowrap">${escapeHtml(m.asal || m.fakultas || "-")}</td>
+          <td class="px-3 py-2.5 whitespace-nowrap">${escapeHtml(m.asal || "-")}</td>
           <td class="px-3 py-2.5 font-mono whitespace-nowrap">${escapeHtml(m.nomorSertifikat || "-")}</td>
           <td class="px-3 py-2.5 whitespace-nowrap">
-            <span class="px-2 py-0.5 rounded-lg text-[11px] font-medium ${isPengelola(m.peran) ? "bg-red-100 text-red-800" : "bg-slate-100 text-slate-700"}">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${isPengelola(m.peran) ? "bg-red-100 text-red-800" : "bg-slate-100 text-slate-700"}">
               ${escapeHtml(m.peran || "Peserta")}
             </span>
           </td>
           <td class="px-3 py-2.5 whitespace-nowrap space-x-1">
-            <button data-edit-id="${escapeHtml(m.id)}" class="btn-row-edit px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 cursor-pointer">Edit</button>
-            <button data-del-id="${escapeHtml(m.id)}" class="btn-row-del px-2.5 py-1 rounded-lg bg-red-100 text-red-800 hover:bg-red-200 cursor-pointer">Hapus</button>
+            <button type="button" data-edit-id="${escapeHtml(m.id)}" class="row-edit-btn px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 cursor-pointer">Edit</button>
+            <button type="button" data-delete-id="${escapeHtml(m.id)}" class="row-delete-btn px-2.5 py-1 rounded-lg bg-red-100 text-red-800 hover:bg-red-200 cursor-pointer">Hapus</button>
           </td>
         </tr>
       `).join("");
     }
 
-    function renderStats() {
-      const total = allRows.length;
-      const withNomor = allRows.filter(r => String(r.nomorSertifikat || "").trim() !== "").length;
-      const pengelolaCount = allRows.filter(r => isPengelola(r.peran)).length;
-
-      document.getElementById("statTotal").textContent = total;
-      document.getElementById("statWithNomor").textContent = withNomor;
-      document.getElementById("statPengelola").textContent = pengelolaCount;
-    }
-
     document.getElementById("mahasiswaTbody").addEventListener("click", (e) => {
-      const editBtn = e.target.closest(".btn-row-edit");
+      const editBtn = e.target.closest(".row-edit-btn");
       if (editBtn) {
         openEditModal(editBtn.dataset.editId);
         return;
       }
-      const delBtn = e.target.closest(".btn-row-del");
-      if (delBtn) deleteMahasiswa(delBtn.dataset.delId);
+      const delBtn = e.target.closest(".row-delete-btn");
+      if (delBtn) {
+        const id = delBtn.dataset.deleteId;
+        openConfirmModal({
+          title: "Hapus Data Peserta?",
+          desc: `Apakah Anda yakin ingin menghapus peserta dengan NIM ${id} dari kegiatan ${currentEventMeta.name}?`,
+          requireKeyword: false,
+          onConfirm: async () => {
+            await deleteDoc(eventMahasiswaDoc(id));
+            await loadAllMahasiswa();
+            showToast(`Data NIM ${id} telah dihapus.`);
+          }
+        });
+      }
     });
 
     document.getElementById("tableSearch").addEventListener("input", applyFilter);
@@ -879,11 +948,11 @@
       renderTable();
     });
 
-    // UPLOAD EXCEL & KONFLIK (6 KOLOM RINGKAS)
+    // UPLOAD EXCEL / CSV
     function parseExcelRow(raw) {
       const getVal = (keys) => {
         for (const k of keys) {
-          const foundKey = Object.keys(raw).find(rk => rk.trim().toUpperCase() === k);
+          const foundKey = Object.keys(raw).find((rk) => rk.trim().toUpperCase() === k);
           if (foundKey !== undefined && raw[foundKey] !== null && raw[foundKey] !== "") {
             return String(raw[foundKey]).trim();
           }
@@ -891,7 +960,7 @@
         return "";
       };
 
-      const nim = getVal(["NIM", "ID", "NIP"]);
+      const nim = getVal(["NIM"]);
       if (!nim) return null;
 
       return {
@@ -913,9 +982,9 @@
         ["nomorSertifikat", "No. Sertifikat"],
         ["peran", "Peran"]
       ];
-      for (const [k, label] of fields) {
-        const oVal = String(oldItem[k] || (k === "asal" ? oldItem.fakultas || "" : "")).trim();
-        const nVal = String(newItem[k] || "").trim();
+      for (const [key, label] of fields) {
+        const oVal = String(oldItem[key] || "").trim();
+        const nVal = String(newItem[key] || "").trim();
         if (oVal !== nVal) diffs.push(`${label}: "${oVal || "-"}" → "${nVal || "-"}"`);
       }
       return diffs;
@@ -929,67 +998,71 @@
         return;
       }
 
-      const file = fileInput.files[0];
-      const buffer = await file.arrayBuffer();
-      const wb = XLSX.read(buffer, { type: "array" });
-      const firstSheet = wb.Sheets[wb.SheetNames[0]];
-      const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
-      const parsed = jsonRows.map(parseExcelRow).filter(Boolean);
+      try {
+        const buffer = await fileInput.files[0].arrayBuffer();
+        const wb = XLSX.read(buffer, { type: "array" });
+        const firstSheet = wb.Sheets[wb.SheetNames[0]];
+        const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+        const parsed = jsonRows.map(parseExcelRow).filter(Boolean);
 
-      if (!parsed.length) {
-        showToast("Tidak ada baris valid dengan kolom NIM yang ditemukan.");
-        return;
-      }
-
-      if (mode === "overwrite") {
-        openConfirmModal({
-          title: `Timpa Seluruh Data ${currentEventMeta.name}?`,
-          desc: `Tindakan ini hanya menghapus ${allRows.length} data di kegiatan "${currentEventMeta.name}" dan menggantinya dengan ${parsed.length} data baru. Kegiatan lain tidak terpengaruh.`,
-          requireKeyword: true,
-          onConfirm: () => performOverwrite(parsed)
-        });
-        return;
-      }
-
-      const existingMap = new Map(allRows.map(r => [String(r.nim || r.id).trim(), r]));
-      const newInserts = [];
-      const conflicts = [];
-
-      for (const item of parsed) {
-        const oldItem = existingMap.get(item.nim);
-        if (!oldItem) {
-          newInserts.push(item);
-        } else {
-          const diffs = describeDiff(oldItem, item);
-          if (diffs.length > 0) conflicts.push({ oldData: oldItem, newData: item, diffs });
+        if (!parsed.length) {
+          showToast("Tidak ada baris valid dengan kolom NIM yang ditemukan.");
+          return;
         }
-      }
 
-      pendingUpload = { newInserts, conflicts };
-      if (conflicts.length > 0) {
-        openConflictModal();
-      } else {
-        await commitBatch(newInserts);
-        fileInput.value = "";
-        showToast(`Update selesai! ${newInserts.length} data baru ditambahkan.`);
+        if (mode === "overwrite") {
+          openConfirmModal({
+            title: "Timpa Seluruh Data Kegiatan Ini?",
+            desc: `Tindakan ini akan MENGHAPUS seluruh ${allRows.length} data lama di "${currentEventMeta.name}" dan menggantinya dengan ${parsed.length} data baru.`,
+            requireKeyword: true,
+            onConfirm: () => performOverwrite(parsed)
+          });
+          return;
+        }
+
+        const existingMap = new Map(allRows.map((r) => [String(r.nim || r.id).trim(), r]));
+        const newInserts = [];
+        const conflicts = [];
+
+        for (const item of parsed) {
+          const oldItem = existingMap.get(item.nim);
+          if (!oldItem) {
+            newInserts.push(item);
+          } else {
+            const diffs = describeDiff(oldItem, item);
+            if (diffs.length > 0) conflicts.push({ oldData: oldItem, newData: item, diffs });
+          }
+        }
+
+        pendingUpload = { newInserts, conflicts };
+        if (conflicts.length > 0) {
+          openConflictModal();
+        } else {
+          await commitBatch(newInserts);
+          fileInput.value = "";
+          showToast(`Update selesai! ${newInserts.length} peserta baru ditambahkan.`);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal membaca file Excel/CSV. Pastikan format file benar.");
       }
     });
 
     async function performOverwrite(parsed) {
       for (let i = 0; i < allRows.length; i += 400) {
         const batch = writeBatch(db);
-        allRows.slice(i, i + 400).forEach(r => batch.delete(eventMahasiswaDoc(r.id)));
+        allRows.slice(i, i + 400).forEach((r) => batch.delete(eventMahasiswaDoc(r.id)));
         await batch.commit();
       }
       await commitBatch(parsed);
       document.getElementById("excelFile").value = "";
-      showToast(`Berhasil menimpa data ${currentEventMeta.name} dengan ${parsed.length} data baru.`);
+      showToast(`Berhasil menimpa data dengan ${parsed.length} peserta baru.`);
     }
 
     async function commitBatch(items) {
       for (let i = 0; i < items.length; i += 400) {
         const batch = writeBatch(db);
-        items.slice(i, i + 400).forEach(item => {
+        items.slice(i, i + 400).forEach((item) => {
           batch.set(eventMahasiswaDoc(item.nim), item, { merge: true });
         });
         await batch.commit();
@@ -998,18 +1071,16 @@
     }
 
     function openConflictModal() {
-      const listEl = document.getElementById("conflictList");
-      document.getElementById("conflictCount").textContent = pendingUpload.conflicts.length;
       document.getElementById("newInsertCount").textContent = pendingUpload.newInserts.length;
-
-      listEl.innerHTML = pendingUpload.conflicts.map((c, idx) => `
+      document.getElementById("conflictCount").textContent = pendingUpload.conflicts.length;
+      document.getElementById("conflictList").innerHTML = pendingUpload.conflicts.map((c, idx) => `
         <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
           <div>
             <span class="font-bold text-slate-900">${escapeHtml(c.newData.nama)}</span>
             <span class="font-mono text-xs text-slate-600 ml-2">(${escapeHtml(c.newData.nim)})</span>
           </div>
           <ul class="text-xs text-slate-700 mt-2 list-disc pl-5 space-y-0.5">
-            ${c.diffs.map(d => `<li>${escapeHtml(d)}</li>`).join("")}
+            ${c.diffs.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}
           </ul>
           <div class="mt-3 flex flex-wrap gap-4 text-xs">
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
@@ -1023,7 +1094,6 @@
           </div>
         </div>
       `).join("");
-
       document.getElementById("conflictModal").classList.remove("hidden");
     }
 
@@ -1033,9 +1103,7 @@
 
     document.getElementById("closeConflictModalBtn").addEventListener("click", closeConflictModal);
     document.getElementById("cancelConflictModalBtn").addEventListener("click", closeConflictModal);
-    document.getElementById("cancelConfirmModalBtn").addEventListener("click", closeConfirmActionModal);
-
-    document.querySelectorAll(".bulk-choice-btn").forEach(btn => {
+    document.querySelectorAll(".bulk-choice-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const choice = btn.dataset.bulkChoice;
         pendingUpload.conflicts.forEach((_, idx) => {
@@ -1051,22 +1119,24 @@
         const chosen = document.querySelector(`input[name="conf_${idx}"]:checked`)?.value || "new";
         if (chosen === "new") toSave.push(c.newData);
       });
-
       await commitBatch(toSave);
       closeConflictModal();
       document.getElementById("excelFile").value = "";
       showToast(`Data berhasil disimpan! (${toSave.length} baris diproses)`);
     });
 
-    // CRUD PESERTA
+    // MODAL CONFIRM ACTION
+    document.getElementById("cancelConfirmModalBtn").addEventListener("click", closeConfirmActionModal);
+
+    // MODAL TAMBAH / EDIT PESERTA
     function openEditModal(id = null) {
-      const existing = id ? allRows.find(r => r.id === id) : null;
-      document.getElementById("editModalTitle").textContent = existing ? "Edit Data Peserta" : `Tambah Peserta — ${currentEventMeta.name}`;
+      const existing = id ? allRows.find((r) => r.id === id) : null;
+      document.getElementById("editModalTitle").textContent = existing ? "Edit Data Peserta" : "Tambah Peserta Baru";
       document.getElementById("editNim").value = existing?.nim || "";
       document.getElementById("editNim").disabled = Boolean(existing);
       document.getElementById("editNama").value = existing?.nama || "";
       document.getElementById("editProdi").value = existing?.prodi || "";
-      document.getElementById("editAsal").value = existing?.asal || existing?.fakultas || "";
+      document.getElementById("editAsal").value = existing?.asal || "";
       document.getElementById("editNoSertifikat").value = existing?.nomorSertifikat || "";
       document.getElementById("editPeran").value = existing?.peran || "Peserta";
       document.getElementById("editModal").classList.remove("hidden");
@@ -1087,7 +1157,6 @@
         showToast("NIM wajib diisi.");
         return;
       }
-
       const payload = {
         nim,
         nama: document.getElementById("editNama").value.trim(),
@@ -1096,76 +1165,49 @@
         nomorSertifikat: document.getElementById("editNoSertifikat").value.trim(),
         peran: document.getElementById("editPeran").value.trim() || "Peserta"
       };
-
       await setDoc(eventMahasiswaDoc(nim), payload, { merge: true });
       closeEditModal();
       await loadAllMahasiswa();
       showToast("Data peserta berhasil disimpan.");
     });
 
-    function deleteMahasiswa(id) {
-      openConfirmModal({
-        title: "Hapus Data Peserta?",
-        desc: `Apakah kamu yakin ingin menghapus data NIM ${id} dari kegiatan "${currentEventMeta.name}"?`,
-        requireKeyword: false,
-        onConfirm: async () => {
-          await deleteDoc(eventMahasiswaDoc(id));
-          await loadAllMahasiswa();
-          showToast(`Data NIM ${id} telah dihapus.`);
-        }
-      });
+    // PENGATURAN SERTIFIKAT PER KEGIATAN
+    function fillPosInputs(key, posObj) {
+      document.getElementById(`pos_${key}_x`).value = posObj.x;
+      document.getElementById(`pos_${key}_y`).value = posObj.y;
+      document.getElementById(`pos_${key}_size`).value = posObj.size;
+      document.getElementById(`pos_${key}_color`).value = posObj.color;
     }
 
-    // PENGATURAN SERTIFIKAT & TATA LETAK PER KEGIATAN
-    function fillPosInputs(pos) {
-      const keys = ["nomor", "nama", "detail", "peran"];
-      keys.forEach(k => {
-        const p = pos[k] || DEFAULT_SETTINGS.pos[k];
-        document.getElementById(`pos_${k}_x`).value = p.x;
-        document.getElementById(`pos_${k}_y`).value = p.y;
-        document.getElementById(`pos_${k}_size`).value = p.size;
-        document.getElementById(`pos_${k}_color`).value = p.color;
-      });
-    }
-
-    function readPosInputs() {
-      const keys = ["nomor", "nama", "detail", "peran"];
-      const pos = {};
-      keys.forEach(k => {
-        const def = DEFAULT_SETTINGS.pos[k];
-        pos[k] = {
-          x: Number(document.getElementById(`pos_${k}_x`).value) || def.x,
-          y: Number(document.getElementById(`pos_${k}_y`).value) || def.y,
-          size: Number(document.getElementById(`pos_${k}_size`).value) || def.size,
-          color: document.getElementById(`pos_${k}_color`).value || def.color
-        };
-      });
-      return pos;
+    function readPosInputs(key) {
+      return {
+        x: parseFloat(document.getElementById(`pos_${key}_x`).value) || 0.5,
+        y: parseFloat(document.getElementById(`pos_${key}_y`).value) || 0.5,
+        size: parseInt(document.getElementById(`pos_${key}_size`).value, 10) || 32,
+        color: document.getElementById(`pos_${key}_color`).value || "#0f172a"
+      };
     }
 
     async function loadSettingsForm() {
-      let s = {
-        ...DEFAULT_SETTINGS,
-        subtitleText: currentEventMeta.fullName
-          ? `${currentEventMeta.name} — ${currentEventMeta.fullName}`
-          : (currentEventMeta.name || DEFAULT_SETTINGS.subtitleText),
-        taglineText: currentEventMeta.tagline || DEFAULT_SETTINGS.taglineText
-      };
-
+      let s = { ...DEFAULT_SETTINGS, pos: { ...DEFAULT_SETTINGS.pos } };
       try {
         const snap = await getDoc(eventCertDoc());
         addReads(1);
         if (snap.exists()) {
-          const d = snap.data();
+          const data = snap.data();
           s = {
-            ...s,
-            ...d,
-            showAsal: d.showAsal !== undefined ? d.showAsal : (d.showFakultas !== undefined ? d.showFakultas : true),
-            pos: { ...DEFAULT_SETTINGS.pos, ...(d.pos || {}) }
+            ...DEFAULT_SETTINGS,
+            ...data,
+            pos: {
+              nomor: { ...DEFAULT_SETTINGS.pos.nomor, ...(data.pos?.nomor || {}) },
+              nama: { ...DEFAULT_SETTINGS.pos.nama, ...(data.pos?.nama || {}) },
+              detail: { ...DEFAULT_SETTINGS.pos.detail, ...(data.pos?.detail || {}) },
+              peran: { ...DEFAULT_SETTINGS.pos.peran, ...(data.pos?.peran || {}) }
+            }
           };
         }
       } catch (e) {
-        console.warn(e);
+        console.warn("Gagal memuat pengaturan sertifikat:", e);
       }
 
       document.getElementById("certTemplateUrl").value = s.templateUrl || "";
@@ -1180,7 +1222,10 @@
       document.getElementById("showAsal").checked = Boolean(s.showAsal);
       document.getElementById("showPeran").checked = Boolean(s.showPeran);
 
-      fillPosInputs(s.pos || DEFAULT_SETTINGS.pos);
+      fillPosInputs("nomor", s.pos.nomor);
+      fillPosInputs("nama", s.pos.nama);
+      fillPosInputs("detail", s.pos.detail);
+      fillPosInputs("peran", s.pos.peran);
     }
 
     document.getElementById("certFileInput").addEventListener("change", (e) => {
@@ -1209,11 +1254,15 @@
         showProdi: document.getElementById("showProdi").checked,
         showAsal: document.getElementById("showAsal").checked,
         showPeran: document.getElementById("showPeran").checked,
-        pos: readPosInputs()
+        pos: {
+          nomor: readPosInputs("nomor"),
+          nama: readPosInputs("nama"),
+          detail: readPosInputs("detail"),
+          peran: readPosInputs("peran")
+        }
       };
-
       await setDoc(eventCertDoc(), payload, { merge: true });
-      showToast(`Pengaturan sertifikat untuk "${currentEventMeta.name}" berhasil disimpan!`);
+      showToast(`Pengaturan sertifikat "${currentEventMeta.name}" berhasil disimpan!`);
     });
   </script>
 </body>
