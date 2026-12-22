@@ -9,11 +9,43 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Inter', sans-serif; }
+    .embed-shell {
+      height: 860px;
+      max-height: 860px;
+      min-height: 860px;
+      overflow: hidden;
+    }
+    .embed-events {
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .embed-results {
+      height: 360px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    @media (max-width: 767px) {
+      .embed-shell {
+        height: 980px;
+        max-height: 980px;
+        min-height: 980px;
+      }
+      .embed-events {
+        max-height: 240px;
+      }
+      .embed-results {
+        height: 420px;
+        max-height: 420px;
+      }
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-900 overflow-hidden">
+  <div class="embed-shell flex flex-col w-full bg-slate-50">
   <!-- Header Merah PSIB UMM -->
-  <header class="bg-gradient-to-r from-red-950 via-red-800 to-red-700 text-white py-10 px-4 shadow-md">
+  <header class="bg-gradient-to-r from-red-950 via-red-800 to-red-700 text-white py-6 px-4 shadow-md shrink-0">
     <div class="max-w-5xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div>
         <span class="inline-block text-xs uppercase tracking-widest bg-white/15 border border-white/30 px-3 py-1 rounded-full mb-2">
@@ -24,23 +56,44 @@
           Cari identitas Anda, lihat daftar kegiatan terdaftar, lalu unduh e-sertifikat A4 Landscape
         </p>
       </div>
+      <a href="admin.html" class="self-start md:self-auto px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-sm font-medium transition">
+        Dashboard Admin →
+      </a>
     </div>
   </header>
 
   <!-- Konten Utama -->
-  <main class="max-w-5xl w-full mx-auto px-4 py-8 flex-1 space-y-6">
-    <!-- Kotak Pencarian -->
-    <section class="bg-white rounded-2xl shadow-sm border border-red-100 p-5 md:p-6">
+  <main class="max-w-5xl w-full mx-auto px-4 py-5 flex-1 flex flex-col gap-4 min-h-0">
+    <!-- Langkah 1: Panel Pilihan Kegiatan -->
+    <section class="bg-white rounded-2xl shadow-sm border border-red-100 p-4 md:p-5 shrink-0 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-red-700">Langkah 1 dari 2</span>
+          <h2 class="text-sm md:text-base font-bold text-slate-900">Pilih Kegiatan Terlebih Dahulu</h2>
+        </div>
+        <button id="changeEventBtn" type="button" class="hidden px-3 py-1.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-800 text-xs font-semibold transition cursor-pointer">
+          Ganti Kegiatan
+        </button>
+      </div>
+      <div id="eventPanel" class="embed-events grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <div class="text-xs text-slate-500 py-3">Memuat daftar kegiatan...</div>
+      </div>
+      <div id="selectedEventBanner" class="hidden items-center justify-between gap-2 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 text-xs">
+        <div class="text-red-950">
+          Kegiatan aktif: <strong id="selectedEventName" class="font-bold">-</strong>
+          <span id="selectedEventDesc" class="text-red-700 ml-1"></span>
+        </div>
+        <span class="px-2 py-0.5 rounded-full bg-red-700 text-white font-semibold text-[10px]">Terpilih</span>
+      </div>
+    </section>
+
+    <!-- Langkah 2: Kolom Pencarian (Muncul Setelah Kegiatan Dipilih) -->
+    <section id="searchSection" class="hidden bg-white rounded-2xl shadow-sm border border-red-100 p-4 md:p-5 shrink-0">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
         <label for="searchInput" class="block text-sm font-semibold text-slate-800">
-          Cari Identitas (NIM Lengkap atau Nama)
+          Langkah 2: Cari Identitas (NIM Lengkap atau Nama)
         </label>
-        <div class="flex items-center gap-2 text-xs">
-          <span class="text-slate-500">Filter Kegiatan:</span>
-          <select id="eventFilterSelect" class="border border-slate-300 rounded-xl px-3 py-1.5 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-red-600">
-            <option value="all">Semua Kegiatan Terdaftar</option>
-          </select>
-        </div>
+        <span id="resultSummary" class="text-xs font-medium text-red-800">Maks. 3 hasil ditampilkan</span>
       </div>
       <input
         id="searchInput"
@@ -49,14 +102,14 @@
         class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-600 text-base"
       />
       <p class="text-xs text-slate-500 mt-2">
-        Hasil akan menampilkan seluruh kegiatan PSIB UMM yang mencatat NIM/nama Anda beserta tombol unduh <strong>PNG</strong> dan <strong>PDF (A4 Landscape)</strong>.
+        Pencarian dilakukan khusus pada kegiatan yang Anda pilih, dengan tombol unduh <strong>PNG</strong> dan <strong>PDF (A4 Landscape)</strong>.
       </p>
     </section>
 
     <!-- Hasil Pencarian -->
-    <section id="results" class="space-y-4">
-      <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-sm">
-        Ketik NIM lengkap atau nama untuk melihat daftar kegiatan terdaftar dan mengunduh e-sertifikat.
+    <section id="results" class="embed-results space-y-3">
+      <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-7 text-center text-slate-500 text-sm">
+        Silakan klik salah satu kegiatan pada panel di atas untuk membuka kolom pencarian NIM atau nama.
       </div>
     </section>
   </main>
@@ -64,9 +117,10 @@
   <!-- Toast -->
   <div id="toastBox" class="hidden fixed bottom-5 right-5 max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg z-50"></div>
 
-  <footer class="text-center text-xs text-slate-400 py-6">
+  <footer class="text-center text-xs text-slate-400 py-3 shrink-0">
     Portal Multi-Kegiatan • Sertifikat PSIB UMM — Pusat Studi Islam Berkemajuan
   </footer>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -106,9 +160,10 @@
     };
 
     const params = new URLSearchParams(window.location.search);
-    const initialEventParam = params.get("event") || "all";
+    const initialEventParam = params.get("event") || "";
 
     let eventsMap = new Map();
+    let selectedEventId = null;
     let settingsCache = new Map();
     let searchTimer = null;
     let lastMatches = [];
@@ -129,6 +184,60 @@
         .replaceAll('"', "&quot;");
     }
 
+    function renderEventPanel() {
+      const panel = document.getElementById("eventPanel");
+      const banner = document.getElementById("selectedEventBanner");
+      const changeBtn = document.getElementById("changeEventBtn");
+      const searchSec = document.getElementById("searchSection");
+      const resultsEl = document.getElementById("results");
+
+      if (!eventsMap.size) {
+        panel.innerHTML = `<div class="col-span-full text-xs text-slate-500 py-3">Belum ada kegiatan aktif yang terdaftar.</div>`;
+        return;
+      }
+
+      if (selectedEventId && eventsMap.has(selectedEventId)) {
+        const ev = eventsMap.get(selectedEventId);
+        panel.classList.add("hidden");
+        banner.classList.remove("hidden");
+        banner.classList.add("flex");
+        changeBtn.classList.remove("hidden");
+        document.getElementById("selectedEventName").textContent = ev.name || ev.id;
+        document.getElementById("selectedEventDesc").textContent = ev.fullName ? `— ${ev.fullName}` : "";
+        searchSec.classList.remove("hidden");
+        if (!document.getElementById("searchInput").value.trim()) {
+          resultsEl.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-7 text-center text-slate-500 text-sm">Ketik NIM lengkap atau nama pada kolom di atas untuk mencari sertifikat pada kegiatan <strong>${escapeHtml(ev.name || ev.id)}</strong>.</div>`;
+        }
+      } else {
+        panel.classList.remove("hidden");
+        banner.classList.add("hidden");
+        banner.classList.remove("flex");
+        changeBtn.classList.add("hidden");
+        searchSec.classList.add("hidden");
+        resultsEl.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-7 text-center text-slate-500 text-sm">Silakan klik salah satu kegiatan pada panel di atas untuk membuka kolom pencarian NIM atau nama.</div>`;
+
+        panel.innerHTML = Array.from(eventsMap.values()).map((ev) => `
+          <button
+            type="button"
+            data-event-id="${escapeHtml(ev.id)}"
+            class="event-card-btn text-left p-3.5 rounded-xl border border-red-200 bg-red-50/40 hover:bg-red-700 hover:text-white hover:border-red-700 transition group cursor-pointer"
+          >
+            <div class="font-bold text-sm text-red-900 group-hover:text-white">${escapeHtml(ev.name || ev.id)}</div>
+            <div class="text-[11px] text-slate-600 group-hover:text-red-100 mt-0.5 line-clamp-1">${escapeHtml(ev.fullName || ev.tagline || "Klik untuk pilih kegiatan")}</div>
+          </button>
+        `).join("");
+      }
+    }
+
+    function selectEvent(evId) {
+      if (!eventsMap.has(evId)) return;
+      selectedEventId = evId;
+      document.getElementById("searchInput").value = "";
+      lastMatches = [];
+      renderEventPanel();
+      document.getElementById("searchInput").focus();
+    }
+
     async function loadEvents() {
       const snap = await getDocs(collection(db, "events"));
       eventsMap.clear();
@@ -138,16 +247,10 @@
           eventsMap.set(d.id, { id: d.id, ...data });
         }
       });
-
-      const sel = document.getElementById("eventFilterSelect");
-      const opts = ['<option value="all">Semua Kegiatan Terdaftar</option>'];
-      for (const [id, ev] of eventsMap.entries()) {
-        opts.push(`<option value="${escapeHtml(id)}">${escapeHtml(ev.name || id)}</option>`);
+      if (initialEventParam && eventsMap.has(initialEventParam)) {
+        selectedEventId = initialEventParam;
       }
-      sel.innerHTML = opts.join("");
-      if (initialEventParam !== "all" && eventsMap.has(initialEventParam)) {
-        sel.value = initialEventParam;
-      }
+      renderEventPanel();
     }
 
     async function getEventCertSettings(eventId) {
@@ -178,37 +281,36 @@
     async function searchRecords(keyword) {
       const term = keyword.trim();
       const resultsEl = document.getElementById("results");
-      const selectedEvent = document.getElementById("eventFilterSelect").value;
 
-      if (!term) {
-        resultsEl.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-sm">Ketik NIM lengkap atau nama untuk melihat daftar kegiatan terdaftar dan mengunduh e-sertifikat.</div>`;
+      if (!selectedEventId || !eventsMap.has(selectedEventId)) {
+        renderEventPanel();
         return;
       }
 
-      resultsEl.innerHTML = `<div class="text-center text-red-700 py-8 text-sm font-medium">Mencari data di kegiatan PSIB UMM...</div>`;
+      const ev = eventsMap.get(selectedEventId);
+
+      if (!term) {
+        const summaryEl = document.getElementById("resultSummary");
+        if (summaryEl) summaryEl.textContent = "Maks. 3 hasil ditampilkan";
+        resultsEl.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-7 text-center text-slate-500 text-sm">Ketik NIM lengkap atau nama pada kolom di atas untuk mencari sertifikat pada kegiatan <strong>${escapeHtml(ev.name || ev.id)}</strong>.</div>`;
+        return;
+      }
+
+      resultsEl.innerHTML = `<div class="text-center text-red-700 py-8 text-sm font-medium">Mencari data di ${escapeHtml(ev.name || ev.id)}...</div>`;
 
       try {
-        const targetEvents = selectedEvent === "all"
-          ? Array.from(eventsMap.values())
-          : (eventsMap.has(selectedEvent) ? [eventsMap.get(selectedEvent)] : []);
-
-        if (!targetEvents.length) {
-          resultsEl.innerHTML = `<div class="bg-amber-50 border border-amber-200 text-amber-900 p-5 rounded-xl text-center text-sm">Belum ada kegiatan aktif yang terdaftar.</div>`;
-          return;
-        }
-
         const isNimQuery = /^\d+$/.test(term);
         const lowerTerm = term.toLowerCase();
         const matches = [];
 
-        await Promise.all(targetEvents.map(async (ev) => {
-          if (isNimQuery && term.length >= 6) {
-            const direct = await getDoc(doc(db, "events", ev.id, "mahasiswa", term));
-            if (direct.exists()) {
-              matches.push({ eventId: ev.id, eventMeta: ev, id: direct.id, ...direct.data() });
-              return;
-            }
+        if (isNimQuery && term.length >= 6) {
+          const direct = await getDoc(doc(db, "events", ev.id, "mahasiswa", term));
+          if (direct.exists()) {
+            matches.push({ eventId: ev.id, eventMeta: ev, id: direct.id, ...direct.data() });
           }
+        }
+
+        if (!matches.length) {
           const snap = await getDocs(collection(db, "events", ev.id, "mahasiswa"));
           snap.forEach((d) => {
             const data = d.data();
@@ -218,7 +320,7 @@
               matches.push({ eventId: ev.id, eventMeta: ev, id: d.id, ...data });
             }
           });
-        }));
+        }
 
         lastMatches = matches;
         renderMatches(matches);
@@ -231,14 +333,34 @@
       }
     }
 
+    const MAX_DISPLAY_RESULTS = 3;
+
     function renderMatches(matches) {
       const resultsEl = document.getElementById("results");
+      const summaryEl = document.getElementById("resultSummary");
       if (!matches.length) {
+        if (summaryEl) summaryEl.textContent = "0 hasil";
         resultsEl.innerHTML = `<div class="bg-amber-50 border border-amber-200 text-amber-800 p-5 rounded-xl text-center text-sm">Data tidak ditemukan pada kegiatan yang dipilih.</div>`;
         return;
       }
 
-      resultsEl.innerHTML = matches.map((m, idx) => {
+      const totalFound = matches.length;
+      const visibleMatches = matches.slice(0, MAX_DISPLAY_RESULTS);
+      lastMatches = visibleMatches;
+
+      if (summaryEl) {
+        summaryEl.textContent = totalFound > MAX_DISPLAY_RESULTS
+          ? `Menampilkan ${visibleMatches.length} dari ${totalFound} hasil (ketik NIM lengkap untuk mempersempit)`
+          : `Menampilkan ${visibleMatches.length} hasil`;
+      }
+
+      const overflowBanner = totalFound > MAX_DISPLAY_RESULTS
+        ? `<div class="bg-red-50 border border-red-200 text-red-900 px-4 py-2.5 rounded-xl text-xs">
+             Ditemukan <strong>${totalFound}</strong> data. Hanya <strong>3 nama teratas</strong> yang ditampilkan agar tinggi halaman embed tetap stabil.
+           </div>`
+        : "";
+
+      resultsEl.innerHTML = overflowBanner + visibleMatches.map((m, idx) => {
         const evName = m.eventMeta?.name || m.eventId;
         const asalText = m.asal || m.fakultas || "";
         return `
@@ -400,17 +522,25 @@
       }
 
       const input = document.getElementById("searchInput");
-      const sel = document.getElementById("eventFilterSelect");
+      const panel = document.getElementById("eventPanel");
+      const changeBtn = document.getElementById("changeEventBtn");
+
+      panel.addEventListener("click", (e) => {
+        const btn = e.target.closest(".event-card-btn");
+        if (btn) selectEvent(btn.dataset.eventId);
+      });
+
+      changeBtn.addEventListener("click", () => {
+        selectedEventId = null;
+        document.getElementById("searchInput").value = "";
+        lastMatches = [];
+        renderEventPanel();
+      });
 
       input.addEventListener("input", (e) => {
         clearTimeout(searchTimer);
         searchTimer = setTimeout(() => searchRecords(e.target.value), 300);
       });
-      sel.addEventListener("change", () => {
-        if (input.value.trim()) searchRecords(input.value);
-      });
-
-      if (input.value.trim()) searchRecords(input.value);
     });
   </script>
 </body>
